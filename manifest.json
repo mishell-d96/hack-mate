@@ -1,0 +1,50 @@
+{
+  "manifest_version": 2,
+  "name": "Hack-mate",
+  "version": "1.0",
+  "description": "A Firefox extension for tooling and quick recon",
+  "icons": {
+    "48": "assets/icons/logo.png"
+  },
+  "browser_action": {
+    "default_icon": "assets/icons/logo.png",
+    "default_title": "Hack-mate",
+    "default_popup": "index.html"
+  },
+  "permissions": [
+    "tabs",
+    "cookies",
+    "activeTab",
+    "storage",
+    "<all_urls>",
+    "webNavigation",
+    "webRequest",
+    "webRequestBlocking"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "assets/js/content-scripts/content-script.js",
+        "assets/js/content-scripts/content-utility-methods.js",
+        "assets/js/content-scripts/monitor-script.js",
+        "assets/js/content-scripts/logo_terminal/harlem-shake.js",
+        "assets/js/content-scripts/logo_terminal/rewrite.js",
+        "assets/js/content-scripts/obfuscation/javascript-obfuscator.js",
+        "assets/js/content-scripts/obfuscation/javascript-obfuscator-minimal-chars.js"
+      ]
+    }
+  ],
+  "background": {
+    "scripts": [
+      "assets/js/background-scripts/background.js"
+    ],
+    "persistent": true
+  },
+  "web_accessible_resources": [
+    "assets/icons/logo.png"
+  ],
+  "content_security_policy": "script-src 'self'; object-src 'self'"
+}
