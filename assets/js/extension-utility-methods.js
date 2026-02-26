@@ -154,69 +154,6 @@ function initTableSortable() {
 }
 
 /**
- * applySeeMoreToTableCells()
- *
- * updates the table cells in the given table body to have a max length of 300, if longer, the "see-more" will be shown
- *
- * @param {HTMLElement} tableBody - The table body element to apply the "see more" functionality to.
- */
-function applySeeMoreToTableCells(tableBody) {
-    const maxLength = 150;
-
-    // Function to create "see more" and "see less" elements
-    function createSeeMoreElement(fullText) {
-        const shortText = fullText.slice(0, maxLength);
-
-        const spanShort = document.createElement('span');
-        spanShort.className = 'see-more-short';
-        spanShort.textContent = shortText;
-
-        const spanFull = document.createElement('span');
-        spanFull.className = 'see-more-content';
-        spanFull.textContent = fullText;
-
-        const linkToggle = document.createElement('span');
-        linkToggle.className = 'see-more';
-        linkToggle.textContent = ' ...see more';
-
-        linkToggle.addEventListener('click', () => {
-            if (spanFull.style.display === 'none') {
-                spanFull.style.display = 'inline';
-                spanShort.style.display = 'none';
-                linkToggle.textContent = ' see less';
-            } else {
-                spanFull.style.display = 'none';
-                spanShort.style.display = 'inline';
-                linkToggle.textContent = ' ...see more';
-            }
-        });
-
-        const container = document.createElement('div');
-        container.appendChild(spanShort);
-        container.appendChild(spanFull);
-        container.appendChild(linkToggle);
-
-        // Initially show only the short text
-        spanFull.style.display = 'none';
-
-        return container;
-    }
-
-    // Apply the "see more" functionality to all table cells in the given table body
-    tableBody.querySelectorAll('tr td').forEach(cell => {
-        if (!cell.querySelector('.see-more')) {  // Check if "see more" has already been applied
-            const cellText = cell.textContent.trim();
-            if (cellText.length > maxLength) {
-                const seeMoreElement = createSeeMoreElement(cellText);
-                cell.innerHTML = ''; // Clear the cell content
-                cell.appendChild(seeMoreElement);
-            }
-        }
-    });
-}
-
-
-/**
  * escapeHTML()
  *
  * Escapes special HTML characters in a string to their corresponding HTML entities.
@@ -329,155 +266,677 @@ function dispatchClickEvent(element) {
     element.dispatchEvent(event);
 }
 
+// START MONITOR LOAD
 /**
- * build a table based of a object with the following structure:
- * if includehierarchy is
+ * event-feed.js
+ * =============
+ * Generic, self-contained event feed renderer.
  *
- * @param dataArray array of objects : [{k:v, k2:v2}, {k:v, k2:v2}, {k:v, k2:v2}]
- * @param tableBodyId id of the tbody element
- * @param countId the count id of the object
- * @param includeHierarchy Hierarchy that is based off the
+ * Usage:
+ *   renderEventFeed(dataArray, containerId, countId, config)
+ *
+ * The `config` object teaches the renderer how to map your data shape to the UI.
+ * Two ready-made configs are exported at the bottom:
+ *   - EventFeedConfig.postMessage
+ *   - EventFeedConfig.cookie
+ *
+ * Example:
+ *   renderEventFeed(
+ *       message.postMessage[currentTab?.href],
+ *       "postmessage-monitor-table-table-body",
+ *       "enum-tooling-postmessage-monitor-count",
+ *       EventFeedConfig.postMessage
+ *   );
+ *
+ *   renderEventFeed(
+ *       cookieChangesJson[currentDomain],
+ *       "cookie-monitor-feed",
+ *       "enum-tooling-cookie-monitor-count",
+ *       EventFeedConfig.cookie
+ *   );
+ *
+ * ── Config shape ──────────────────────────────────────────────────────────────
+ * {
+ *   getPillInfo(item)  → { label: string, variant: "success" | "danger" | "warn" | "info" }
+ *   getEndpoint(item)  → string          — shown in purple in the header
+ *   getPath(item)      → string | null   — dim gray, shown before timestamp
+ *   getTimestamp(item) → string | null   — dim gray, right-aligned in header
+ *   getFields(item)    → object          — key/value pairs shown in the card body
+ * }
  */
-function buildTableBodyFromObject(dataArray, tableBodyId, countId, includeHierarchy = false) {
-    // Update the count element
-    document.getElementById(countId).innerText = dataArray.length;
 
-    // Get the table body element and its update attribute
-    let tbody = document.getElementById(tableBodyId);
-    let tbodyUpdate = tbody.getAttribute("data-control-update");
+// ── Variant palette ──────────────────────────────────────────────────────────
+/**
+ * event-feed.js
+ * =============
+ * Generic, self-contained event feed renderer.
+ *
+ * Usage:
+ *   renderEventFeed(dataArray, containerId, countId, config)
+ *
+ * The `config` object teaches the renderer how to map your data shape to the UI.
+ * Two ready-made configs are exported at the bottom:
+ *   - EventFeedConfig.postMessage
+ *   - EventFeedConfig.cookie
+ *
+ * Example:
+ *   renderEventFeed(
+ *       message.postMessage[currentTab?.href],
+ *       "postmessage-monitor-table-table-body",
+ *       "enum-tooling-postmessage-monitor-count",
+ *       EventFeedConfig.postMessage
+ *   );
+ *
+ *   renderEventFeed(
+ *       cookieChangesJson[currentDomain],
+ *       "cookie-monitor-feed",
+ *       "enum-tooling-cookie-monitor-count",
+ *       EventFeedConfig.cookie
+ *   );
+ *
+ * ── Config shape ──────────────────────────────────────────────────────────────
+ * {
+ *   getPillInfo(item)  → { label: string, variant: "success" | "danger" | "warn" | "info" }
+ *   getEndpoint(item)  → string          — shown in purple in the header
+ *   getPath(item)      → string | null   — dim gray, shown before timestamp
+ *   getTimestamp(item) → string | null   — dim gray, right-aligned in header
+ *   getFields(item)    → object          — key/value pairs shown in the card body
+ * }
+ */
 
-    if (tbodyUpdate === "true") {
-        tbody.innerHTML = ""; // Clear the table body if update is true
+// ── Variant palette ──────────────────────────────────────────────────────────
+const _EF_VARIANTS = {
+    success: { color: "#3fb950", bg: "rgba(63,185,80,0.12)",   border: "rgba(63,185,80,0.30)"  },
+    danger:  { color: "#f85149", bg: "rgba(248,81,73,0.12)",   border: "rgba(248,81,73,0.30)"  },
+    warn:    { color: "#e3b341", bg: "rgba(227,179,65,0.12)",  border: "rgba(227,179,65,0.30)" },
+    info:    { color: "#58a6ff", bg: "rgba(88,166,255,0.12)",  border: "rgba(88,166,255,0.30)" },
+};
 
-        const removeQuotes = str => {
-            return str.replace(/^"|"$/g, '');
-        };
+// ── Style injection (once per page) ─────────────────────────────────────────
+function _efInjectStyles() {
+    if (document.getElementById("ef-styles")) return;
+    const s = document.createElement("style");
+    s.id = "ef-styles";
+    s.textContent = `
+        /* ── Wrapper ───────────────────────────────────────── */
+        .ef-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
+            font-family: consolas, monospace;
+        }
 
-        if (includeHierarchy) {
-            // Remove the first record and save it
-            let firstRecord = dataArray.splice(0, 1)[0];
+        /* ── Toolbar ───────────────────────────────────────── */
+        .ef-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 6px;
+            background: #1e1e1e;
+            border-bottom: 1px solid #3e3e42;
+            box-sizing: border-box;
+            flex-shrink: 0;  /* never shrinks — always visible */
+        }
+        .ef-search-input {
+            flex: 1;
+            min-width: 0;
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 3px;
+            color: #c9d1d9;
+            font-family: consolas, monospace;
+            font-size: 13px;
+            padding: 6px 10px;
+            outline: none;
+        }
+        .ef-search-input:focus         { border-color: #007acc; }
+        .ef-search-input::placeholder  { color: #484f58; }
+        .ef-search-count {
+            font-size: 12px;
+            font-weight: bold;
+            color: #6e7681;
+            flex-shrink: 0;
+            white-space: nowrap;
+            min-width: 52px;
+            text-align: right;
+        }
 
-            // Sort the remaining items based on the first key's value in descending order
-            let sortedItems = dataArray.sort((a, b) => {
-                let keyA = removeQuotes(JSON.stringify(Object.values(a)[0])); // Convert to string and remove quotes
-                let keyB = removeQuotes(JSON.stringify(Object.values(b)[0])); // Convert to string and remove quotes
-                return keyB.localeCompare(keyA); // Descending order
-            });
+        /* Pause / Resume */
+        .ef-pause-btn {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            font-family: consolas, monospace;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 0.04em;
+            border-radius: 3px;
+            border: 1px solid;
+            cursor: pointer;
+            user-select: none;
+        }
+        .ef-pause-btn--live   { color:#3fb950; border-color:rgba(63,185,80,0.35); background:rgba(63,185,80,0.08); }
+        .ef-pause-btn--live:hover   { background:rgba(63,185,80,0.16); }
+        .ef-pause-btn--paused { color:#f85149; border-color:rgba(248,81,73,0.35); background:rgba(248,81,73,0.08); }
+        .ef-pause-btn--paused:hover { background:rgba(248,81,73,0.16); }
 
-            // Reverse the order for DESCENDING insert (from latest to oldest)
-            sortedItems.reverse();
+        /* ── Feed area ─────────────────────────────────────── */
+        .ef-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 6px 0;
+            flex: 1;
+            overflow-y: auto;   /* feed scrolls, toolbar stays put */
+            box-sizing: border-box;
+        }
 
-            // Reinsert the first record at the beginning
-            sortedItems.unshift(firstRecord);
+        /* Empty / loading states */
+        .ef-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            height: 120px;
+            font-size: 11px;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+        .ef-state--empty   { color: #3a3a3a; }
+        .ef-state--loading { color: #484f58; }
+        .ef-state-icon     { font-size: 22px; opacity: 0.3; }
+        .ef-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #3e3e42;
+            border-top-color: #007acc;
+            border-radius: 50%;
+            animation: ef-spin 0.7s linear infinite;
+        }
+        @keyframes ef-spin { to { transform: rotate(360deg); } }
 
-            // Group items by the first key's value
-            let groupedItems = {};
-            sortedItems.forEach(item => {
-                let key = removeQuotes(JSON.stringify(Object.values(item)[0])); // Convert to string and remove quotes
-                if (!groupedItems[key]) {
-                    groupedItems[key] = [];
-                }
-                groupedItems[key].unshift(item);
-            });
+        /* ── Cards ─────────────────────────────────────────── */
+        .ef-card {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-left-width: 3px;
+            border-radius: 3px;
+            overflow: hidden;
+            font-size: 11px;
+            animation: ef-slide-in 0.15s ease both;
+        }
+        @keyframes ef-slide-in {
+            from { opacity:0; transform:translateY(-3px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+        .ef-card--hidden { display: none; }
+        .ef-card:hover   { background:#2d2d30; border-color:#007acc; border-left-color:inherit; }
 
-            // Create rows and accordion structure
-            Object.keys(groupedItems).forEach(key => {
-                let group = groupedItems[key];
+        /* Card header */
+        .ef-card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            background: #1e1e1e;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+        .ef-pill {
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            padding: 2px 0;
+            border-radius: 2px;
+            flex-shrink: 0;
+            width: 64px;
+            text-align: center;
+            border: 1px solid;
+        }
+        .ef-endpoint {
+            color: #d2a8ff;
+            font-size: 11px;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+        .ef-meta        { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+        .ef-meta-path   { color:#484f58; font-size:10px; white-space:nowrap; }
+        .ef-meta-ts     { color:#484f58; font-size:10px; white-space:nowrap; }
 
-                // Create a row for the clickable element
-                let mainRow = createElement("tr", []);
-                let mainCell = createElement("td", ["btn-link"]);
-                mainCell.style.cssText = "overflow-wrap: break-word; max-width: 200px; cursor: pointer;";
-                mainCell.colSpan = Object.keys(group[0]).length; // Span across all columns
-                mainCell.innerText = key; // key is already processed to remove quotes
+        /* Card body */
+        .ef-card-body {
+            padding: 4px 8px 5px 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .ef-field-table {
+            display: grid;
+            grid-template-columns: max-content 24px 1fr;
+        }
+        .ef-field-key {
+            color: #79c0ff;
+            font-size: 11px;
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            white-space: nowrap;
+        }
+        .ef-field-sep {
+            color: #3e3e42;
+            font-size: 11px;
+            padding: 2px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .ef-field-val {
+            color: #ce9178;
+            font-size: 11px;
+            padding: 2px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .ef-field-key:nth-last-child(3),
+        .ef-field-sep:nth-last-child(2),
+        .ef-field-val:last-child { border-bottom: none; }
 
-                // Store the group in a data attribute for later retrieval
-                mainCell.dataset.group = JSON.stringify(group);
-                mainRow.appendChild(mainCell);
-                tbody.appendChild(mainRow);
+        /* Expand hidden fields */
+        .ef-hidden-fields       { display: none; }
+        .ef-hidden-fields--open { display: contents; }
+        .ef-expand-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            padding: 2px 0;
+            font-size: 10px;
+            color: #007acc;
+            cursor: pointer;
+            user-select: none;
+            background: none;
+            border: none;
+            font-family: consolas, monospace;
+            letter-spacing: 0.03em;
+            grid-column: 1 / -1;
+        }
+        .ef-expand-btn:hover { color: #4fc3f7; }
+        .ef-expand-chevron {
+            display: inline-block;
+            transition: transform 0.15s ease;
+            font-size: 13px;
+            line-height: 1;
+        }
+        .ef-empty-body { color:#3a3a3a; font-style:italic; font-size:10px; padding:2px 0; }
+    `;
+    document.head.appendChild(s);
+}
 
-                // Add click event to toggle visibility of hidden rows and display table headers
-                mainCell.addEventListener("click", () => {
-                    let isExpanded = mainCell.dataset.expanded === "true";
+// ── Main renderer ─────────────────────────────────────────────────────────────
+function renderEventFeed(dataArray, containerId, countId, config) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    if (container.getAttribute("data-control-update") !== "true") return;
+    if (container._efPaused === true) return;
 
-                    // Toggle stripe classes to maintain the striped appearance
-                    let toggleStripeClass = () => {
-                        let rows = tbody.querySelectorAll("tr");
-                        rows.forEach((row, index) => {
-                            row.classList.toggle("striped", index % 2 === 0);
-                        });
-                    };
+    _efInjectStyles();
 
-                    if (isExpanded) {
-                        // If expanded, remove the additional rows
-                        let nextRow = mainRow.nextElementSibling;
-                        while (nextRow && nextRow.classList.contains("additional-row")) {
-                            tbody.removeChild(nextRow);
-                            nextRow = mainRow.nextElementSibling;
-                        }
+    // Update external count badge if provided
+    const countEl = document.getElementById(countId);
+    if (countEl) countEl.innerText = Array.isArray(dataArray) ? dataArray.length : 0;
 
-                        mainCell.dataset.expanded = "false";
-                    } else {
-                        let groupData = JSON.parse(mainCell.dataset.group);
+    // Preserve search state across re-renders
+    const prevQuery = container._efSearchQuery || "";
 
-                        // Add the table header (keys) first
-                        let headerRow = createElement("tr", ["header-row", "additional-row"]);
-                        Object.keys(groupData[0]).forEach(key => {
-                            let headerCell = createElement("th", []);
-                            headerCell.style.cssText = "overflow-wrap: break-word; max-width: 200px;";
-                            headerCell.innerText = key;
-                            headerRow.appendChild(headerCell);
-                        });
+    container.innerHTML = "";
+    container.classList.add("ef-wrapper");
 
-                        // Insert the header row directly after the clicked row (mainRow)
-                        tbody.insertBefore(headerRow, mainRow.nextSibling);
+    // ── Toolbar ───────────────────────────────────────────────────────────────
+    const toolbar = document.createElement("div");
+    toolbar.className = "ef-toolbar";
 
-                        // Add the table content for each item
-                        groupData.forEach(item => {
-                            let additionalRow = createElement("tr", ["additional-row"]);
-                            Object.entries(item).forEach(([key, value]) => {
-                                let cell = createElement("td", []);
-                                cell.style.cssText = "overflow-wrap: break-word; max-width: 200px;";
-                                cell.innerText = removeQuotes(JSON.stringify(value)); // Convert value to string and remove quotes
-                                additionalRow.appendChild(cell);
-                            });
+    const searchInput = document.createElement("input");
+    searchInput.className = "ef-search-input";
+    searchInput.type = "text";
+    searchInput.placeholder = "Filter by key or value...";
+    searchInput.setAttribute("spellcheck", "false");
+    searchInput.value = prevQuery;
 
-                            // Insert the additional row after the header row
-                            tbody.insertBefore(additionalRow, headerRow.nextSibling);
-                            headerRow = additionalRow; // Update headerRow to insert the next row after the current row
-                        });
+    const searchCount = document.createElement("span");
+    searchCount.className = "ef-search-count";
 
-                        // Apply "see more" functionality to the newly added rows
-                        applySeeMoreToTableCells(tbody);
-
-                        mainCell.dataset.expanded = "true";
-                    }
-
-                    // Apply the striping again
-                    toggleStripeClass();
-                });
-            });
+    const pauseBtn = document.createElement("button");
+    pauseBtn.className = "ef-pause-btn ef-pause-btn--live";
+    pauseBtn.innerHTML = "&#9679; LIVE";
+    pauseBtn.title = "Pause automatic refresh";
+    pauseBtn.addEventListener("click", () => {
+        container._efPaused = !container._efPaused;
+        if (container._efPaused) {
+            pauseBtn.className = "ef-pause-btn ef-pause-btn--paused";
+            pauseBtn.innerHTML = "&#9646;&#9646; PAUSED";
+            pauseBtn.title = "Resume automatic refresh";
         } else {
-            // If includeHierarchy is false, simply add the rows without grouping
-            dataArray.reverse();
-            dataArray.forEach(item => {
-                let row = createElement("tr", []);
+            pauseBtn.className = "ef-pause-btn ef-pause-btn--live";
+            pauseBtn.innerHTML = "&#9679; LIVE";
+            pauseBtn.title = "Pause automatic refresh";
+        }
+    });
 
-                Object.entries(item).forEach(([key, value]) => {
-                    let cell = createElement("td", []);
-                    cell.style.cssText = "overflow-wrap: break-word; max-width: 200px;";
-                    cell.innerText = removeQuotes(JSON.stringify(value)); // Convert value to string and remove quotes
-                    row.appendChild(cell);
-                });
+    toolbar.appendChild(searchInput);
+    toolbar.appendChild(searchCount);
+    toolbar.appendChild(pauseBtn);
+    container.appendChild(toolbar);
 
-                tbody.appendChild(row);
+    // ── Feed ──────────────────────────────────────────────────────────────────
+    const feed = document.createElement("div");
+    feed.className = "ef-feed";
+    container.appendChild(feed);
+
+    // Loading state (null = not yet received)
+    if (dataArray === null || dataArray === undefined) {
+        if (!container._efLoadingTimer) {
+            container._efLoadingTimer = setTimeout(() => {
+                const feedEl = container.querySelector(".ef-feed");
+                if (feedEl && feedEl.children.length === 0) {
+                    feedEl.appendChild(_efStateEl("loading"));
+                }
+            }, 1000);
+        }
+        _efUpdateCount(searchCount, 0, 0);
+        return;
+    }
+
+    if (container._efLoadingTimer) {
+        clearTimeout(container._efLoadingTimer);
+        container._efLoadingTimer = null;
+    }
+
+    // Empty state (received but no items)
+    if (dataArray.length === 0) {
+        feed.appendChild(_efStateEl("empty"));
+        _efUpdateCount(searchCount, 0, 0);
+        return;
+    }
+
+    // Render cards
+    const cards = [];
+    [...dataArray].reverse().forEach((item, index) => {
+        const card = _efBuildCard(item, index, config);
+        feed.appendChild(card);
+        cards.push({ el: card, item });
+    });
+
+    _efApplyFilter(cards, prevQuery, searchCount, config);
+
+    searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim().toLowerCase();
+        container._efSearchQuery = query;
+        _efApplyFilter(cards, query, searchCount, config);
+    });
+}
+
+// ── Card builder ──────────────────────────────────────────────────────────────
+function _efBuildCard(item, index, config) {
+    const pillInfo  = config.getPillInfo(item);
+    const variant   = _EF_VARIANTS[pillInfo.variant] || _EF_VARIANTS.info;
+    const endpoint  = config.getEndpoint(item) || "-";
+    const path      = config.getPath(item) || null;
+    const ts        = config.getTimestamp(item) || null;
+    const fields    = Object.entries(config.getFields(item) || {});
+
+    const card = document.createElement("div");
+    card.className = "ef-card";
+    card.style.borderLeftColor = variant.color;
+    card.style.animationDelay  = `${index * 0.03}s`;
+
+    // Header
+    const header = document.createElement("div");
+    header.className = "ef-card-header";
+
+    const pill = document.createElement("span");
+    pill.className = "ef-pill";
+    pill.innerText = pillInfo.label;
+    pill.style.color       = variant.color;
+    pill.style.background  = variant.bg;
+    pill.style.borderColor = variant.border;
+
+    const endpointEl = document.createElement("span");
+    endpointEl.className = "ef-endpoint";
+    endpointEl.innerText  = endpoint;
+    endpointEl.title      = endpoint;
+
+    const meta = document.createElement("span");
+    meta.className = "ef-meta";
+
+    if (path) {
+        const p = document.createElement("span");
+        p.className = "ef-meta-path";
+        p.innerText = path;
+        meta.appendChild(p);
+    }
+    if (ts) {
+        const t = document.createElement("span");
+        t.className = "ef-meta-ts";
+        t.innerText = ts;
+        meta.appendChild(t);
+    }
+
+    header.appendChild(pill);
+    header.appendChild(endpointEl);
+    header.appendChild(meta);
+
+    // Body
+    const body = document.createElement("div");
+    body.className = "ef-card-body";
+
+    if (fields.length === 0) {
+        const e = document.createElement("span");
+        e.className = "ef-empty-body";
+        e.innerText = "empty payload";
+        body.appendChild(e);
+    } else {
+        const PREVIEW = 2;
+        const preview = fields.slice(0, PREVIEW);
+        const hidden  = fields.slice(PREVIEW);
+
+        const table = document.createElement("div");
+        table.className = "ef-field-table";
+        preview.forEach(([k, v]) => _efAppendCells(table, k, v));
+
+        if (hidden.length > 0) {
+            const hiddenWrap = document.createElement("div");
+            hiddenWrap.className = "ef-hidden-fields";
+            hiddenWrap.style.display = "none";
+            hidden.forEach(([k, v]) => _efAppendCells(hiddenWrap, k, v));
+
+            const btn     = document.createElement("button");
+            btn.className = "ef-expand-btn";
+
+            const chevron = document.createElement("span");
+            chevron.className = "ef-expand-chevron";
+            chevron.innerHTML = "&#8250;";
+
+            const label   = document.createElement("span");
+            const labelText = (n, open) =>
+                open ? "hide fields" : `show ${n} more field${n !== 1 ? "s" : ""}`;
+            label.innerText = labelText(hidden.length, false);
+
+            btn.appendChild(chevron);
+            btn.appendChild(label);
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const open = hiddenWrap.classList.contains("ef-hidden-fields--open");
+                hiddenWrap.classList.toggle("ef-hidden-fields--open", !open);
+                hiddenWrap.style.display = open ? "none" : "contents";
+                chevron.style.transform  = open ? "" : "rotate(90deg)";
+                label.innerText          = labelText(hidden.length, !open);
             });
 
-            // Apply "see more" functionality
-            applySeeMoreToTableCells(tbody);
+            table.appendChild(hiddenWrap);
+            table.appendChild(btn);
+        }
+
+        body.appendChild(table);
+    }
+
+    card.appendChild(header);
+    card.appendChild(body);
+    return card;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function _efAppendCells(parent, key, value) {
+    const str = typeof value === "object" && value !== null
+        ? JSON.stringify(value) : String(value);
+
+    const k = document.createElement("span");
+    k.className = "ef-field-key";
+    k.innerText = key;
+    k.title     = key;
+
+    const sep = document.createElement("span");
+    sep.className = "ef-field-sep";
+    sep.innerText = ":";
+
+    const v = document.createElement("span");
+    v.className = "ef-field-val";
+    v.innerText = str;
+    v.title     = str;
+
+    parent.appendChild(k);
+    parent.appendChild(sep);
+    parent.appendChild(v);
+}
+
+function _efApplyFilter(cards, query, countEl, config) {
+    let visible = 0;
+    cards.forEach(({ el, item }) => {
+        const fields = config.getFields(item) || {};
+        const haystack = [
+            config.getEndpoint(item) || "",
+            config.getPath(item)     || "",
+            config.getTimestamp(item)|| "",
+            config.getPillInfo(item).label,
+            ...Object.keys(fields),
+            ...Object.values(fields).map(v =>
+                typeof v === "object" ? JSON.stringify(v) : String(v)
+            )
+        ].join(" ").toLowerCase();
+
+        const match = !query || haystack.includes(query);
+        el.classList.toggle("ef-card--hidden", !match);
+        if (match) visible++;
+    });
+    _efUpdateCount(countEl, visible, cards.length);
+}
+
+function _efUpdateCount(el, visible, total) {
+    el.innerText = visible === total
+        ? `${total} event${total !== 1 ? "s" : ""}`
+        : `${visible} / ${total}`;
+}
+
+function _efStateEl(type) {
+    const wrap = document.createElement("div");
+    wrap.className = `ef-state ef-state--${type}`;
+    if (type === "loading") {
+        wrap.innerHTML = `<div class="ef-spinner"></div><span>Waiting for events...</span>`;
+    } else {
+        wrap.innerHTML = `<span class="ef-state-icon">&#9671;</span><span>No events captured</span>`;
+    }
+    return wrap;
+}
+
+// ── Ready-made configs ────────────────────────────────────────────────────────
+const EventFeedConfig = {
+
+    /**
+     * Config for postMessage events captured by monitor-script.js
+     */
+    postMessage: {
+        getPillInfo(item) {
+            return item.hasOwnProperty("targetOrigin")
+                ? { label: "SENT",  variant: "danger"  }
+                : { label: "RECV",  variant: "success" };
+        },
+        getEndpoint(item)  { return item.targetOrigin || item.origin || "-"; },
+        getPath(item)      { return item.path || null; },
+        getTimestamp(item) {
+            return item.timestamp
+                ? item.timestamp.replace("T", " ").replace("Z", "").split(".")[0]
+                : null;
+        },
+        getFields(item) {
+            const raw = item.message;
+            if (raw && typeof raw.cm_wrap === "object") return raw.cm_wrap;
+            if (raw && typeof raw === "object")         return raw;
+            return {};
+        }
+    },
+
+    /**
+     * Config for stack trace events captured by stacktrace-monitor.js
+     */
+    stackTrace: {
+        getPillInfo(item) {
+            return item.operation === "set"
+                ? { label: "SET", variant: "warn" }
+                : { label: "GET", variant: "info" };
+        },
+        getEndpoint(item)  { return item.path; },
+        getPath(item)      {
+            try { return item.pageUrl ? new URL(item.pageUrl).pathname : null; }
+            catch (_) { return null; }
+        },
+        getTimestamp(item) {
+            return item.timestamp
+                ? item.timestamp.replace("T", " ").replace("Z", "").split(".")[0]
+                : null;
+        },
+        getFields(item) {
+            const fields = { newValue: item.newValue };
+            if (item.operation === "set" && item.oldValue !== undefined) {
+                fields.oldValue = item.oldValue;
+            }
+            (item.stack || []).forEach((frame, i) => {
+                fields[`  #${String(i).padStart(2, "0")}`] = frame;
+            });
+            return fields;
+        }
+    },
+
+    /**
+     * Config for cookie changes captured by initCookieMonitor()
+     */
+    cookie: {
+        getPillInfo(item) {
+            return item.removed
+                ? { label: "REMOVED", variant: "danger" }
+                : { label: "SET",     variant: "success" };
+        },
+        getEndpoint(item)  { return item.domain || "-"; },
+        getPath(item)      { return item.path   || null; },
+        getTimestamp(item) { return item.timestamp || null; },
+        getFields(item) {
+            return {
+                name:     item.name,
+                value:    item.value,
+                cause:    item.cause,
+                httpOnly: item.httpOnly,
+                secure:   item.secure,
+                samesite: item.samesite,
+            };
         }
     }
-}
+};
+// END MONITOR LOAD
 
 /**
  * initVirtualSelect()

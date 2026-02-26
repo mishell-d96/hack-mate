@@ -302,10 +302,6 @@ const tabsSorted = {
                 "name": "PostMessage Monitor",
                 "img_path": "assets/icons/navbar/tab-2-enum-tooling/subtab-5-monitor/postmessage-monitor.png"
             },
-            "#enum-tooling-keyword-monitor-tab": {
-                "name": "Keyword Monitor",
-                "img_path": "assets/icons/navbar/tab-2-enum-tooling/subtab-5-monitor/keyword-monitor.png"
-            }
         },
 
     },

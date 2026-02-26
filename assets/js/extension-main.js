@@ -44,9 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initTableSortable();
 
     // search functionality for tables
-    searchTable("search-postmessage-input", "postmessage-monitor-table");
-    searchTable("search-cookie-monitor-input", "cookie-monitor-table");
-    searchTable("search-keyword-input", "keyword-monitor-table");
     searchTable("search-resource-input", "resources-table");
 
     // manage the state of all accordions

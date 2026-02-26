@@ -111,7 +111,7 @@ function sendMessageManager() {
                 let messageValue = tmpElement.value
                 console.log(messageValue)
                 let messageData = tmpElement.hasAttribute("data-message-data") ? tmpElement.getAttribute("data-message-data") : "";
-                browser.runtime.sendMessage({command: messageValue, id: id, messageData:messageData});
+                browser.runtime.sendMessage({command: messageValue, id: id, messageData: messageData});
 
                 // these are scripts that take longer to process, e.g. spidering a website, if so, the loading icon appears on the left bottom side
                 loaderCheck(id, true)
@@ -215,16 +215,25 @@ function recieveMessageManager() {
         }
 
         if (message.hasOwnProperty("postMessage")) {
-            buildTableBodyFromObject(message.postMessage[currentTab], "postmessage-monitor-table-table-body", "enum-tooling-postmessage-monitor-count", false);
+            renderEventFeed(
+                message.postMessage[currentTab?.href],
+                "postmessage-monitor-table-table-body",
+                "enum-tooling-postmessage-monitor-count",
+                EventFeedConfig.postMessage
+            );
+
+            // buildTableBodyFromObject(message.postMessage[currentTab], "postmessage-monitor-table-table-body", "enum-tooling-postmessage-monitor-count", false);
         }
 
         if (message.hasOwnProperty("cookieChange")) {
-            buildTableBodyFromObject(message.cookieChange[currentDomain], "cookie-monitor-table-table-body", "enum-tooling-cookie-monitor-count", true);
+            renderEventFeed(
+                message.cookieChange[currentDomain],
+                "cookie-monitor-table-table-body",
+                "enum-tooling-cookie-monitor-count",
+                EventFeedConfig.cookie
+            );
         }
 
-        if (message.hasOwnProperty("keywordMonitor")) {
-            buildTableBodyFromObject(message.keywordMonitor[currentTab], "keyword-monitor-table-table-body", "enum-tooling-keyword-monitor-count", true);
-        }
         // ## TAB 2 'enum tooling' END ## //
 
         // ## TAB 3 'exploit assistant' END ## //

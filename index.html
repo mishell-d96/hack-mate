@@ -54,6 +54,36 @@
             box-shadow: none !important;
             border-radius: 2px !important;
         }
+
+        .ef-initial-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            height: 140px;
+            font-family: consolas, monospace;
+            color: #484f58;
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .ef-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #3e3e42;
+            border-top-color: #007acc;
+            border-radius: 50%;
+            animation: ef-spin 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes ef-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
     </style>
 
 </head>
@@ -831,22 +861,6 @@
                                     </a>
                                 </li>
 
-                                <li class="nav-item">
-                                    <a class="btn nav-link" id="enum-tooling-keyword-monitor-nav-item"
-                                       data-bs-toggle="tab" href="#enum-tooling-keyword-monitor-tab" role="tab">
-                                        <div class="d-flex justify-content-between">
-                                            <img data-bs-toggle="tooltip" data-bs-placement="right"
-                                                 title="Keyword monitor"
-                                                 src="assets/icons/navbar/tab-2-enum-tooling/subtab-5-monitor/keyword-monitor.png"
-                                                 width="25px" height="25px">
-                                            <div class="ms-1 text-white" style="font-size: 10px;"
-                                                 id="enum-tooling-keyword-monitor-count">
-                                                0
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-
                             </ul>
                             <!-- tab switcher monitor END -->
                             <div class="tab-content">
@@ -864,28 +878,17 @@
                                         <span class="current-tab-url"></span>
                                     </small>
 
-                                    <div class="input-group d-flex justify-content-between">
-                                        <input class="form-control w-75" type="text" id="search-postmessage-input"
-                                               placeholder="Search...">
-                                        <button class="refresh-control btn btn-outline-danger w-25"
-                                                id="refresh-button-postmessage-monitor-table-body"
-                                                value="postmessage-monitor-table-table-body"
-                                                data-control-refresh-active="true">Stop refresh
-                                        </button>
-                                    </div>
+                                    <div class="table-container mt-2" style="max-height: 400px;">
+                                        <div id="postmessage-monitor-table-table-body"
+                                             data-control-update="true"
+                                             class="em-feed">
 
-                                    <div class="table-container" style="max-height: 350px;">
-                                        <table id="postmessage-monitor-table"
-                                               class="table table-responsive-sm table-hover table-striped">
-                                            <thead>
-                                            <th>Message</th>
-                                            <th>Timestamp</th>
-                                            </thead>
-                                            <tbody id="postmessage-monitor-table-table-body"
-                                                   data-control-update="true">
+                                            <div class="ef-initial-loading">
+                                                <div class="ef-spinner"></div>
+                                                <span>Waiting for postmessage events...</span>
+                                            </div>
 
-                                            </tbody>
-                                        </table>
+                                        </div>
                                     </div>
                                 </div>
                                 <!-- postmessage monitor end-->
@@ -911,68 +914,20 @@
                                         <span class="current-domain-url"></span>
                                     </small>
 
-                                    <div class="input-group d-flex justify-content-between">
-                                        <input class="form-control w-75" type="text"
-                                               id="search-cookie-monitor-input" placeholder="Search...">
+                                    <div class="table-container mt-2" style="max-height: 400px;">
+                                        <div id="cookie-monitor-table-table-body"
+                                             data-control-update="true"
+                                             class="em-feed">
 
-                                        <button class="refresh-control w-25 btn btn-outline-danger"
-                                                id="refresh-button-cookie-monitor-table-body"
-                                                value="cookie-monitor-table-table-body"
-                                                data-control-refresh-active="true">Stop&nbsp;refresh
-                                        </button>
-                                    </div>
+                                            <div class="ef-initial-loading">
+                                                <div class="ef-spinner"></div>
+                                                <span>Waiting for cookie events...</span>
+                                            </div>
 
-                                    <div class="table-container" style="max-height: 350px;">
-                                        <table id="cookie-monitor-table"
-                                               class="table table-responsive-sm table-hover table-striped">
-                                            <thead>
-                                            <th class="w-50" colspan="10">Cookie name</th>
-                                            </thead>
-                                            <tbody id="cookie-monitor-table-table-body" data-control-update="true">
-
-                                            </tbody>
-                                        </table>
+                                        </div>
                                     </div>
                                 </div>
                                 <!-- cookie monitor end -->
-                                <!-- keyword monitor start -->
-                                <div class="tab-pane fade mt-1" id="enum-tooling-keyword-monitor-tab"
-                                     style="height: 420px" role="tabpanel">
-
-                                    <div class="d-flex justify-content-start">
-                                        <h6 class="mt-1">
-                                            Keyword monitor&nbsp;
-                                        </h6>
-                                    </div>
-
-                                    <small>
-                                        <span class="current-tab-url"></span>
-                                    </small>
-
-                                    <div class="input-group d-flex justify-content-between">
-                                        <input class="form-control w-75" type="text" id="search-keyword-input"
-                                               placeholder="Search...">
-                                        <button class="refresh-control btn btn-outline-danger w-25"
-                                                id="refresh-button-keyword-monitor-table-body"
-                                                value="keyword-monitor-table-table-body"
-                                                data-control-refresh-active="true">Stop refresh
-                                        </button>
-                                    </div>
-
-                                    <div class="table-container" style="max-height: 350px;">
-                                        <table id="keyword-monitor-table"
-                                               class="table table-responsive-sm table-hover table-striped">
-                                            <thead>
-                                            <th class="w-50" colspan="10">Keyword</th>
-                                            </thead>
-                                            <tbody id="keyword-monitor-table-table-body" data-control-update="true">
-
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                </div>
-                                <!-- keyword monitor end -->
                             </div>
                         </div>
                         <!-- tab 5 - monitor END -->
@@ -1893,7 +1848,8 @@
                                     </li>
                                     <li class="nav-item">
                                         <a class="btn nav-link" id="checklist-assistant-windows-post-exploitation"
-                                           data-bs-toggle="tab" href="#checklist-assistant-windows-post-exploitation-content"
+                                           data-bs-toggle="tab"
+                                           href="#checklist-assistant-windows-post-exploitation-content"
                                            role="tab">
                                             <div class="d-flex justify-content-between">
                                                 <img data-bs-toggle="tooltip" data-bs-placement="right"

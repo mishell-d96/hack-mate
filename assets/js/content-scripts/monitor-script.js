@@ -6,7 +6,6 @@
 async function logAllChanges() {
     try {
         postMessageEventsJson = JSON.parse(window.getPostMessageEvents());
-        keywordMonitorEventJson = await findKeywordsInPage(potentialSearchTerms);
 
         if (postMessageEventsJson.length > 0) {
             let msg = {
@@ -14,16 +13,6 @@ async function logAllChanges() {
                     [`${window.location.href}`]: postMessageEventsJson
                 },
                 id: "enum-tooling-intercepted-post-messages"
-            }
-            browser.runtime.sendMessage(msg);
-        }
-
-        if (keywordMonitorEventJson.length > 0) {
-            let msg = {
-                keywordMonitor: {
-                    [`${window.location.href}`]: keywordMonitorEventJson
-                },
-                id: "enum-tooling-keyword-monitor"
             }
             browser.runtime.sendMessage(msg);
         }
@@ -123,96 +112,4 @@ function sanitizeMessage(message) {
     }
     return sanitized;
 }
-
-// start keyword monitor
-async function findKeywordsInPage(keywords) {
-    if (!Array.isArray(keywords) || keywords.length === 0) {
-        throw new Error('Input must be a non-empty array of keywords');
-    }
-
-    const matches = [];
-
-    async function fetchFileContent(url) {
-        try {
-            const currentDomain = window.location.origin;
-            if (!url.startsWith(currentDomain)) {
-                return '';
-            }
-            const response = await fetch(url);
-            return response.ok ? await response.text() : '';
-        } catch (error) {
-            console.error(`Failed to fetch ${url}:`, error);
-            return '';
-        }
-    }
-
-    function searchInContent(content, keywords, source) {
-        const regexKeywords = keywords.map(keyword => new RegExp(keyword, 'gi'));
-        content.split('\n').forEach((line, index) => {
-            regexKeywords.forEach((regex, i) => {
-                let match;
-                while ((match = regex.exec(line)) !== null) {
-                    const start = Math.max(0, match.index - 20);
-                    const end = Math.min(line.length, match.index + match[0].length + 20);
-                    const snippet = line.substring(start, match.index) +
-                        `{{${match[0]}}}` +
-                        line.substring(match.index + match[0].length, end).trim();
-                    matches.push({
-                        keyword: keywords[i],
-                        source: source,
-                        lineNumber: index + 1,
-                        snippet: snippet
-                    });
-                }
-            });
-        });
-    }
-
-    return (async () => {
-        // Search in the current HTML page
-        const htmlContent = document.documentElement.innerHTML;
-        searchInContent(htmlContent, keywords, 'current_page');
-
-        // Search in all JavaScript files linked in the page
-        const scripts = Array.from(document.querySelectorAll('script[src]')).filter(script => {
-            const src = script.src.toLowerCase();
-            return !src.includes('bootstrap') && !src.includes('jquery');
-        });
-        const scriptFetchPromises = scripts.map(script => fetchFileContent(script.src));
-        const scriptContents = await Promise.all(scriptFetchPromises);
-
-        scriptContents.forEach((content, index) => {
-            const source = scripts[index].src;
-            if (content) {
-                searchInContent(content, keywords, source);
-            }
-        });
-
-        return matches;
-    })();
-}
-
-// List of potentially interesting search terms for a hacker
-const potentialSearchTerms = [
-    // Credentials and Secrets
-    'secret', 'token', 'apiKey', 'auth', 'credential', 'ssh_key', 'jwt', window.location.host, 'document.write', 'innerHTML', 'outerHTML', 'localStorage', 'sessionStorage', 'fetch', 'websocket', 'objectstore', 'sharedworker',
-
-    // Sensitive File Paths
-    '.htaccess', '.env', '.git', 'config', 'database.yml', 'wp-config.php',
-
-    // Potential Security Weaknesses
-    'admin', 'debug', 'backup', 'eval', 'exec', 'shell', 'command',
-
-    // Encryption and Keys
-    'private_key', 'public_key', 'certificate', 'ssl',
-
-    // Network and System Info
-    'ip_address', 'hostname', 'socket', 'dns', 'proxy', 'internal', 'network',
-
-    // Database Information
-    'sql', 'query', 'select *', 'insert into', 'db_password', 'mongo', 'sql_injection',
-
-    // Unintended Exposure
-    'todo', 'fixme', 'not_secure', 'temporary', 'hardcoded',
-];
 
