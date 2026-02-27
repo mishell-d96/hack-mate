@@ -13,12 +13,115 @@ Hack-mate is a browser plugin that offers over 35 functional tabs organized into
 
 <img src="readme-resources/images/introduction/readme-hm-first-impression.gif">
 
-## Table of contents
+## Table of Contents
 
-switch togglen
-hack-mate home
-lhost parameter invoeren
-nxc smb erbij pakken
+- [Hack-mate home](#hack-mate-home)
+- [Tab 1 — General tooling](#tab-1--general-tooling)
+- [Tab 2 — Enumeration tooling](#tab-2--enumeration-tooling)
+- [Tab 3 — Exploit assistant](#tab-3--exploit-assistant)
+- [Tab 4 — Shell assistant](#tab-4--shell-assistant)
+- [Tab 5 — Checklist assistant](#tab-5--checklist-assistant)
+- [Tab 6 — Useful commands](#tab-6--useful-commands)
+- [Tab 7 — Resources](#tab-7--resources)
+- [Bonus](#bonus)
+
+---
+
+## Hack-mate home
+Hack-mate home is the central hub of the plugin. Enter your pentest parameters once and they will automatically update throughout the entire plugin — from reverse shells to tool syntaxes and checklists. From here, you can also navigate to any tab within Hack-mate.
+
+### <img src="readme-resources/images/introduction/readme-hm-logo.png" alt="home" width="20"/> Impression
+![impression-hack-mate-home.gif](readme-resources%2Fimages%2Fhm-home%2Fimpression-hack-mate-home.gif)
+
+---
+
+## Tab 1 — General tooling
+The general tooling tab offers a variety of utilities for encoding/decoding, hashing, code obfuscation, formatting and highlighting. These tools can be used for quick transformations, generating payloads, or simply improving the readability of code snippets.
+
+| Subtab | Description |
+|---|---|
+| Encoding & Decoding | Base64, URI, Unicode, Hex, Decimal, HTML (encode & decode) |
+| Hashing | MD5, BCRYPT, NTLMv1, SHA1/224/256/384/512 |
+| Code Obfuscation | JavaScript obfuscation via obfuscator.io or minimal chars |
+| Code Formatter | HTML, XML, JSON, CSS, JavaScript, SQL, PostgreSQL |
+| Code Highlighter | Syntax highlighting with screenshot-to-clipboard support |
+
+### <img src="assets/icons/navbar/tab-1-gen-tooling.png" alt="home" width="15" height="15"/> Impression
+![impression-useful-commands.gif](readme-resources%2Fimages%2Ftab-1-useful-commands%2Fimpression-useful-commands.gif)
+---
+
+## Tab 2 — Enumeration tooling
+The enumeration tooling tab provides various tools to assist with the reconnaissance and information-gathering phases of a pentest. From crawling and visualizing site structures to extracting hidden data and building advanced search queries, these tools are designed to help you uncover as much information as possible about your target.
+
+| Subtab | Description                                                                |
+|---|----------------------------------------------------------------------------|
+| Website Spider | Crawl the current page and visualize the site tree and forms on every page |
+| Toolbox | Highlight forms, inputs, hidden fields; extract comments, URLs, headers    |
+| Iframe Checker | Test whether a target URL can be embedded in an iframe                     |
+| Google Dork Query Builder | Build advanced Google search queries (site:, inurl:, filetype:, etc.)      |
+| Monitor | Capture postMessage events and track cookie changes in real time           |
+
+---
+
+## Tab 3 — Exploit assistant
+
+| Subtab | Description |
+|---|---|
+| XSS | Cheat sheet and exploitation payloads for Cross-Site Scripting |
+| SQL Injection | Cheat sheet and exploitation payloads for SQL Injection |
+| Command Injection & File Inclusion | Cheat sheet for command injection and LFI/RFI techniques |
+| File Upload | Bypass techniques and malicious file upload payloads |
+| Forgery (SSRF) | SSRF scripts and bypass techniques |
+
+---
+
+## Tab 4 — Shell assistant
+
+| Subtab | Description |
+|---|---|
+| Reverse Shells | Generate reverse shell commands per language / tool |
+| Bind Shells | Generate bind shell commands per language / tool |
+| Transfer Methods | File transfer commands with configurable filepath and filename |
+
+---
+
+## Tab 5 — Checklist assistant
+
+| Subtab | Description |
+|---|---|
+| OSINT | Web and dark web reconnaissance checklists |
+| Protocol | Non-web protocols, general web pentest, and Web API checklists |
+| Linux OS | Linux privilege escalation checklist |
+| Windows OS | Windows privesc, Active Directory, and post-exploitation checklists |
+| I'm st\*ck | General "unstuck" checklist for when you don't know where to go next |
+
+---
+
+## Tab 6 — Useful commands
+
+| Subtab | Description |
+|---|---|
+| Command Converter | Auto-populate command templates using your pentest parameters |
+| Linux vs Windows | Side-by-side equivalent command reference |
+| Pentesting tools & techniques | Offensive tools and techniques explained |
+| AD & Windows pentesting tools | Active Directory and Windows tooling reference |
+| AD pentesting techniques | Active Directory attack technique explanations |
+
+---
+
+## Tab 7 — Resources
+
+| Subtab | Description |
+|---|---|
+| Resources overview | Searchable table of curated pentesting resources and links |
+
+---
+
+## Bonus
+
+> _To be filled in..._
+
+
 
 
 
