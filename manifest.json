@@ -1,12 +1,12 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "Hack-mate",
   "version": "1.0",
-  "description": "A Firefox extension for tooling and quick recon",
+  "description": "Hack-mate is a Firefox extension designed to assist penetration testers and security researchers in their work. It provides a suite of tools and features to enhance the efficiency and effectiveness of security assessments.",
   "icons": {
     "48": "assets/icons/logo.png"
   },
-  "browser_action": {
+  "action": {
     "default_icon": "assets/icons/logo.png",
     "default_title": "Hack-mate",
     "default_popup": "index.html"
@@ -16,10 +16,12 @@
     "cookies",
     "activeTab",
     "storage",
-    "<all_urls>",
     "webNavigation",
     "webRequest",
     "webRequestBlocking"
+  ],
+  "host_permissions": [
+    "<all_urls>"
   ],
   "content_scripts": [
     {
@@ -40,11 +42,19 @@
   "background": {
     "scripts": [
       "assets/js/background-scripts/background.js"
-    ],
-    "persistent": true
+    ]
   },
   "web_accessible_resources": [
-    "assets/icons/logo.png"
+    {
+      "resources": [
+        "assets/icons/logo.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
   ],
-  "content_security_policy": "script-src 'self'; object-src 'self'"
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
 }
