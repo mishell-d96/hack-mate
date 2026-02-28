@@ -28,8 +28,9 @@ Hack-mate is a browser plugin that offers over 35 functional tabs organized into
 ---
 
 ## Hack-mate home
-Hack-mate home is the central hub of the plugin. Enter your pentest parameters once and they will automatically update throughout the entire plugin — from reverse shells to tool syntaxes and checklists. From here, you can also navigate to any tab within Hack-mate.
 
+
+Hack-mate Home serves as the central hub of the plugin. Enter your pentest parameters once — such as target IP, port, and username — and they will automatically update throughout the entire plugin, from reverse shells to tool syntaxes and checklists. From this single overview, you can also quickly navigate to any tab within Hack-mate.
 ### <img src="readme-resources/images/introduction/readme-hm-logo.png" alt="home" width="20"/> Impression
 ![impression-hack-mate-home.gif](readme-resources%2Fimages%2Fhm-home%2Fimpression-hack-mate-home.gif)
 
@@ -46,12 +47,13 @@ The general tooling tab offers a variety of utilities for encoding/decoding, has
 | Code Formatter | HTML, XML, JSON, CSS, JavaScript, SQL, PostgreSQL |
 | Code Highlighter | Syntax highlighting with screenshot-to-clipboard support |
 
-### <img src="assets/icons/navbar/tab-1-gen-tooling.png" alt="home" width="15" height="15"/> Impression
-![impression-useful-commands.gif](readme-resources%2Fimages%2Ftab-1-useful-commands%2Fimpression-useful-commands.gif)
+### <img src="assets/icons/navbar/tab-1-gen-tooling.png" alt="General tooling tab" width="15" height="15"/> Impression
+![impression-useful-commands.gif](readme-resources%2Fimages%2Ftab-1-general-tooling%2Fimpression-general-tooling.gif)
 ---
 
 ## Tab 2 — Enumeration tooling
 The enumeration tooling tab provides various tools to assist with the reconnaissance and information-gathering phases of a pentest. From crawling and visualizing site structures to extracting hidden data and building advanced search queries, these tools are designed to help you uncover as much information as possible about your target.
+
 
 | Subtab | Description                                                                |
 |---|----------------------------------------------------------------------------|
@@ -61,9 +63,12 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | Google Dork Query Builder | Build advanced Google search queries (site:, inurl:, filetype:, etc.)      |
 | Monitor | Capture postMessage events and track cookie changes in real time           |
 
+### <img src="assets/icons/navbar/tab-2-enum-tooling.png" alt="Enumeration tooling tab" width="15" height="15"/> Impression
+![impression-enumeration-tooling.gif](readme-resources%2Fimages%2Ftab-2-enumeration-tooling%2Fimpression-enumeration-tooling.gif)
 ---
 
 ## Tab 3 — Exploit assistant
+<...>
 
 | Subtab | Description |
 |---|---|
@@ -73,9 +78,13 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | File Upload | Bypass techniques and malicious file upload payloads |
 | Forgery (SSRF) | SSRF scripts and bypass techniques |
 
+### <img src="assets/icons/navbar/tab-3-exploit-assistant.png" alt="Exploit assistant tab" width="15" height="15"/> Impression
+
 ---
 
 ## Tab 4 — Shell assistant
+
+<...>
 
 | Subtab | Description |
 |---|---|
@@ -83,9 +92,13 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | Bind Shells | Generate bind shell commands per language / tool |
 | Transfer Methods | File transfer commands with configurable filepath and filename |
 
+### <img src="assets/icons/navbar/tab-4-shell-assistant.png" alt="Shell assistant tab" width="15" height="15"/> Impression
+
 ---
 
 ## Tab 5 — Checklist assistant
+
+<...>
 
 | Subtab | Description |
 |---|---|
@@ -95,9 +108,13 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | Windows OS | Windows privesc, Active Directory, and post-exploitation checklists |
 | I'm st\*ck | General "unstuck" checklist for when you don't know where to go next |
 
+### <img src="assets/icons/navbar/tab-5-checklist-assistant.png" alt="Checklist assistant tab" width="15" height="15"/> Impression
+
 ---
 
 ## Tab 6 — Useful commands
+
+<...>
 
 | Subtab | Description |
 |---|---|
@@ -107,9 +124,13 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | AD & Windows pentesting tools | Active Directory and Windows tooling reference |
 | AD pentesting techniques | Active Directory attack technique explanations |
 
+### <img src="assets/icons/navbar/tab-6-useful-commands.png" alt="Useful commands tab" width="15" height="15"/> Impression
+
 ---
 
 ## Tab 7 — Resources
+
+<...>
 
 | Subtab | Description |
 |---|---|
