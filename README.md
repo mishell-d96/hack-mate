@@ -48,7 +48,7 @@ The general tooling tab offers a variety of utilities for encoding/decoding, has
 | Code Highlighter | Syntax highlighting with screenshot-to-clipboard support |
 
 ### <img src="assets/icons/navbar/tab-1-gen-tooling.png" alt="General tooling tab" width="15" height="15"/> Impression
-![impression-useful-commands.gif](readme-resources%2Fimages%2Ftab-1-general-tooling%2Fimpression-general-tooling.gif)
+![impression-general-tooling.gif](readme-resources%2Fimages%2Ftab-1-general-tooling%2Fimpression-general-tooling.gif)
 ---
 
 ## Tab 2 — Enumeration tooling
@@ -79,7 +79,7 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | Forgery (SSRF) | SSRF scripts and bypass techniques |
 
 ### <img src="assets/icons/navbar/tab-3-exploit-assistant.png" alt="Exploit assistant tab" width="15" height="15"/> Impression
-
+![impression-exploit-assistant.gif](readme-resources%2Fimages%2Ftab-3-exploit-assistant%2Fimpression-exploit-assistant.gif)
 ---
 
 ## Tab 4 — Shell assistant
@@ -94,6 +94,7 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 
 ### <img src="assets/icons/navbar/tab-4-shell-assistant.png" alt="Shell assistant tab" width="15" height="15"/> Impression
 
+![impression-shell-assistant.gif](readme-resources%2Fimages%2Ftab-4-shell-assistant%2Fimpression-shell-assistant.gif)
 ---
 
 ## Tab 5 — Checklist assistant
@@ -109,7 +110,7 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | I'm st\*ck | General "unstuck" checklist for when you don't know where to go next |
 
 ### <img src="assets/icons/navbar/tab-5-checklist-assistant.png" alt="Checklist assistant tab" width="15" height="15"/> Impression
-
+![impression-checklist-assistant.gif](readme-resources%2Fimages%2Ftab-5-checklist-assistant%2Fimpression-checklist-assistant.gif)
 ---
 
 ## Tab 6 — Useful commands
@@ -126,6 +127,7 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 
 ### <img src="assets/icons/navbar/tab-6-useful-commands.png" alt="Useful commands tab" width="15" height="15"/> Impression
 
+![impression-useful-commands.gif](readme-resources%2Fimages%2Ftab-6-useful-commands%2Fimpression-useful-commands.gif)
 ---
 
 ## Tab 7 — Resources
