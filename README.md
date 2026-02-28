@@ -25,7 +25,6 @@ Hack-mate is a browser plugin that offers over 35 functional tabs organized into
 - [Tab 5 — Checklist assistant](#tab-5--checklist-assistant)
 - [Tab 6 — Useful commands](#tab-6--useful-commands)
 - [Tab 7 — Resources](#tab-7--resources)
-- [Bonus](#bonus)
 
 ## Hack-mate home
 
