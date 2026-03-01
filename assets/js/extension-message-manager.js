@@ -118,7 +118,6 @@ function sendMessageManager() {
             });
         }
     });
-
     browserRuntimeActionIdsOnInput.forEach(id => {
         let tmpElement = document.getElementById(id);
 

@@ -184,38 +184,34 @@ function extractCommentsAsJson() {
  */
 function extractFormsAsJson() {
     const forms = document.querySelectorAll('form');
-    const formDetails = {};
+    const results = [];
+
+    function rebuild(el) {
+        const tag = el.tagName.toLowerCase();
+        const a = [...el.attributes].map(a => `${a.name}='${a.value}'`).join(' ');
+        const selfClosing = ['input', 'br', 'hr', 'img'].includes(tag);
+
+        if (tag === 'select') {
+            const opts = [...el.options].map(o =>
+                `<option value='${o.value}'${o.selected ? ' selected' : ''}>${o.textContent.trim()}</option>`
+            ).join('');
+            return `<${tag} ${a}>${opts}</${tag}>`;
+        }
+
+        if (selfClosing) return `<${tag} ${a}>`;
+        const text = (tag === 'label' || tag === 'button') ? el.textContent.trim() : '';
+        return `<${tag} ${a}>${text}</${tag}>`;
+    }
 
     forms.forEach(form => {
-        let formHtml = form.outerHTML;
-
-        // Remove special characters, tabs, and escaped characters
-        formHtml = formHtml.replace(/[\t\n\r]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-
-        // Convert HTML entities to regular characters
-        const textarea = document.createElement('textarea');
-        textarea.innerHTML = formHtml;
-        formHtml = textarea.value;
-
-        // Find the line number of the form
-        const htmlSource = document.documentElement.outerHTML;
-        const lines = htmlSource.split('\n');
-        let formStartIndex = -1;
-
-        for (let i = 0; i < lines.length; i++) {
-            if (lines[i].includes(formHtml.substring(0, 30))) {
-                formStartIndex = i + 1;
-                break;
-            }
-        }
-
-        if (formStartIndex !== -1) {
-            formDetails[formStartIndex] = formHtml;
-        }
+        const a = [...form.attributes].map(a => `${a.name}='${a.value}'`).join(' ');
+        results.push({
+            form: `<form ${a}>`,
+            fields: [...form.querySelectorAll('input, textarea, select, button, label')].map(rebuild)
+        });
     });
 
-
-    return JSON.stringify(formDetails, null, 4);
+    return JSON.stringify(results, null, 2);
 }
 
 /**

@@ -265,22 +265,32 @@
                                     <div class="form-group mb-2">
                                         <label for="encoding-select-technique">Algorithm</label>
                                         <select class="form-select" id="encoding-select-technique">
-                                            <option value="b64-e" selected>Base64 encode</option>
-                                            <option value="b64-d">Base64 decode</option>
-                                            <option value="b64-e-utf16le">Base64 encode (Powershell)</option>
-                                            <option value="b64-d-utf16le">Base64 decode (Powershell)</option>
-                                            <option value="uri-e">URI encode</option>
-                                            <option value="uri-d">URI decode</option>
-                                            <option value="unicode-e">Unicode encode (js)</option>
-                                            <option value="unicode-d">Unicode decode (js)</option>
-                                            <option value="hexjs-e">Hex encode (js)</option>
-                                            <option value="hexjs-d">Hex decode (js)</option>
-                                            <option value="decimal-e">Decimal encode (html)</option>
-                                            <option value="decimal-d">Decimal decode (html)</option>
-                                            <option value="hex-e">Hex encode (html)</option>
-                                            <option value="hex-d">Hex decode (html)</option>
-                                            <option value="html-e">HTML encode (html)</option>
-                                            <option value="html-d">HTML decode (html)</option>
+                                            <optgroup label="Base64">
+                                                <option value="b64-e" selected>Base64 Encode</option>
+                                                <option value="b64-d">Base64 Decode</option>
+                                                <option value="b64-e-utf16le">Base64 Encode (UTF-16LE / PowerShell)
+                                                </option>
+                                                <option value="b64-d-utf16le">Base64 Decode (UTF-16LE / PowerShell)
+                                                </option>
+                                            </optgroup>
+                                            <optgroup label="URL">
+                                                <option value="uri-e">URL Encode</option>
+                                                <option value="uri-d">URL Decode</option>
+                                            </optgroup>
+                                            <optgroup label="JavaScript Escaping">
+                                                <option value="unicode-e">Unicode Escape (\u0041)</option>
+                                                <option value="unicode-d">Unicode Unescape</option>
+                                                <option value="hexjs-e">Hex Escape (\x41)</option>
+                                                <option value="hexjs-d">Hex Unescape</option>
+                                            </optgroup>
+                                            <optgroup label="HTML Entities">
+                                                <option value="html-e">Named Entities (&amp;lt; &amp;amp;)</option>
+                                                <option value="html-d">Named Entities Decode</option>
+                                                <option value="decimal-e">Decimal Entities (&amp;#65;)</option>
+                                                <option value="decimal-d">Decimal Entities Decode</option>
+                                                <option value="hex-e">Hex Entities (&amp;#x41;)</option>
+                                                <option value="hex-d">Hex Entities Decode</option>
+                                            </optgroup>
                                         </select>
                                     </div>
                                 </div>
@@ -709,8 +719,8 @@
                                     <span>Output</span>
                                     <!-- start textarea and copybutton-->
                                     <div class="position-relative d-flex">
-                                            <textarea readonly id="enum-tooling-output-textarea" class="form-control"
-                                                      rows="10" style="width: 100%; padding-right: 40px;"></textarea>
+<textarea readonly id="enum-tooling-output-textarea" class="form-control"
+          rows="10" style="white-space: nowrap; overflow-x: scroll; padding-right: 40px;"></textarea>
                                         <a href="#">
                                             <img class="copy-icon" src="assets/icons/general/copy.png"
                                                  style="position: absolute; bottom: 5px; right: 5px;" height="25px"
