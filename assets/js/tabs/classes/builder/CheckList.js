@@ -278,7 +278,7 @@ class CheckList {
         const dropdownMenu = createElement('ul', ['dropdown-menu', 'bg-code-3', 'border-vscode-blue']);
         dropdownMenu.innerHTML = `
         <li><h6 class="dropdown-header text-white-50">Copy current chapter</h6></li>
-        <li><a class="dropdown-item text-white" href="#" data-scope="chapter" data-titles-only="false">${icon('export-full')}Complete checklist </a></li>
+        <li><a class="dropdown-item text-white" href="#" data-scope="chapter" data-titles-only="false">${icon('export-full')}Complete chapter </a></li>
         <li><a class="dropdown-item text-white" href="#" data-scope="chapter" data-titles-only="true">${icon('export')}Titles only</a></li>
         <li><hr class="dropdown-divider border-secondary"></li>
         <li><h6 class="dropdown-header text-white-50">Export full checklist</h6></li>
