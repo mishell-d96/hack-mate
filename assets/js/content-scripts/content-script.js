@@ -5,8 +5,6 @@ browser.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
         return
     }
 
-    console.log(message)
-
     // switch statement on the command
     switch (message.command) {
         // ## GENERAL START ## //

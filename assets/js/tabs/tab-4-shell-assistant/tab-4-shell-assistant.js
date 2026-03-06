@@ -205,26 +205,30 @@ function buildStabilizeShellModal() {
     const elements = document.querySelectorAll(".shell-assistant-stabilize-shell-modal");
 
     elements.forEach(element => {
-        let stablizeShellCodeElementClass = new CodeElement('shell-assistant-stabilize-shell-code-element', "language-bash", `##### tips (when you cannot setup a revshell/ blocked by a firewall) #####
-# TIP 1. use the ports that are open on the target machine to setup a reverse shell
-# if port 80 is open on the target, connect to your machine on port 80, chances are that the firewall allows outbound connections on port 80
+        let stablizeShellCodeElementClass = new CodeElement('shell-assistant-stabilize-shell-code-element', "language-bash", `##### Tips (when a reverse shell is blocked by a firewall) #####
 
-# TIP 2. generate a payload with msfvenom instead of custom commands (see 'msfvenom' options) - better experience/stability
+# TIP 1. Use ports that are already open on the target to set up your reverse shell.
+# For example, if port 80 is open, have the target connect back to you on port 80 -
+# the firewall is likely to allow outbound traffic on that port.
 
-##### stabilize the shell #####        
-# 1. Set up the listener with rlwrap for command history and editing support (your machine)
+# TIP 2. Use msfvenom to generate a payload instead of manual one-liners.
+# This typically results in a more stable and reliable shell (see 'msfvenom' section for options).
+
+##### Stabilize the shell #####
+
+# 1. Start a listener with rlwrap for command history and line-editing support (attacker)
 rlwrap -cAr nc -lvnp {{LPORT}}
 
-# 2. Stabilize the victim's TTY (target machine)
+# 2. Upgrade to a proper TTY on the target (target)
 python3 -c 'import pty; pty.spawn("/bin/bash")'
 export TERM=xterm
-# Press Ctrl + Z to background the shell
+# Press Ctrl+Z to background the shell
 
-# 3. Configure your local TTY for better interaction (your machine)
+# 3. Set your local terminal to raw mode so special keys pass through correctly (attacker)
 stty raw -echo; fg
-# Now, back in the victim's shell
+# You are now back in the target's shell
 
-# 4. Adjust the terminal dimensions for better display (victim machine)
+# 4. Match the terminal dimensions to your local window for correct output rendering (target)
 stty rows 38 columns 116`);
         let stablizeShellCodeElement = stablizeShellCodeElementClass.buildCodeElement();
         stablizeShellCodeElementClass.applyCustomEventListener()

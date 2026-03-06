@@ -247,9 +247,19 @@ checklist["osint_dark_web"] = [
         chapter: "1. Dark web OSINT",
         checks: [
             {
-                title: "test",
-                description: "test",
-                code: `test`,
+                title: "ransomware - APTS",
+                description: "check if the target organization is mentioned on any ransomware leak sites.",
+                code: `# 1. navigate to https://www.ransomware.live
+...
+                
+# 2. search for the target organization
+https://www.ransomware.live/search?q=odido&scope=all
+
+# 3. click on the group, e.g. shinyhunters
+...
+
+# 4. check if there is any information about the target organization/ known locations
+...`,
                 code_language: bash,
             }
         ]

@@ -220,8 +220,6 @@ function recieveMessageManager() {
                 "enum-tooling-postmessage-monitor-count",
                 EventFeedConfig.postMessage
             );
-
-            // buildTableBodyFromObject(message.postMessage[currentTab], "postmessage-monitor-table-table-body", "enum-tooling-postmessage-monitor-count", false);
         }
 
         if (message.hasOwnProperty("cookieChange")) {

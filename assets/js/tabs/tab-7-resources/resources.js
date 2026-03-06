@@ -166,6 +166,11 @@ resourcesList['generic-resources'] = [
                 "url": "https://www.shodan.io/",
                 "tooltip": "A search engine for Internet-connected devices, allowing users to find specific devices and services based on various criteria."
             },
+            {
+                "name": "ransomware live",
+                "url": "https://www.ransomware.live",
+                "tooltip": "A live feed of ransomware attacks and incidents, providing information about the affected organizations, attack vectors, and other relevant details."
+            },
         ]
     },
     {

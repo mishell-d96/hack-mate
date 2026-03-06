@@ -2,8 +2,6 @@
  * initChecklistAssistantContent()
  */
 function initChecklistAssistantContent() {
-    // questions to ask yourself checklist
-
     // general checklists
     new CheckList(checklist.osint_general, "checklist-assistant-osint-container", "OSINT").buildChecklist("language-bash")
     new CheckList(checklist.osint_dark_web, "checklist-assistant-osint-dark-web-container", "Dark web OSINT").buildChecklist("language-bash")
@@ -17,4 +15,4 @@ function initChecklistAssistantContent() {
     new CheckList(checklist.stuck_general, "checklist-assistant-stuck-container", "I'm stuck what the f*ck").buildChecklist("language-bash")
 }
 
-const checklist = {}
+let checklist = {}
