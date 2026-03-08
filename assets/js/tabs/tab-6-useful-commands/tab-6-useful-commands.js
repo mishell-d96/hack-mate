@@ -8,9 +8,10 @@ var usefullCommandsSearchList = []
 
 function initUsefulCommandListContent() {
     new UsefulCommandList(usefullCommandList.linux_vs_windows, "list-useful-commands-linux-vs-windows").buildUsefulCommandList(true)
-    new UsefulCommandList(usefullCommandList.adds, "list-useful-commands-adds").buildUsefulCommandList(false)
-    new UsefulCommandList(usefullCommandList.pentest_tools, "list-useful-tools-pentesting").buildUsefulCommandList(false)
-    new UsefulCommandList(usefullCommandList.ad_techniques, "list-useful-ad-techniques").buildUsefulCommandList(false)
+    new UsefulCommandList(usefullCommandList.pentest_tools, "list-useful-tools-pentesting").buildUsefulCommandList(false, "pentest")
+    new UsefulCommandList(usefullCommandList.web_techniques, "list-useful-commands-web-techniques").buildUsefulCommandList(false, "web")
+    new UsefulCommandList(usefullCommandList.ad_techniques, "list-useful-ad-techniques").buildUsefulCommandList(false, "ad")
+    new UsefulCommandList(usefullCommandList.wireless_techniques, "list-useful-wireless-techniques").buildUsefulCommandList(false, "wireless")
 
     // build the search list
     addUsefullCommandsSearchListEventListener(usefullCommandsSearchList)
@@ -128,11 +129,17 @@ function addUsefullCommandsSearchListEventListener(commandsSearchList) {
 
             let imgSrc = "";
             if (type === "pentest") {
-                imgSrc = "assets/icons/general/coloured/tools-coloured.png";
+                imgSrc = "assets/icons/navbar/tab-6-useful-commands/pentest-tools.png";
+            } else if (type === "web") {
+                imgSrc = "assets/icons/navbar/tab-6-useful-commands/web-techniques.png";
+            } else if (type === "ad") {
+                imgSrc = "assets/icons/navbar/tab-6-useful-commands/AD-techniques.png";
+            } else if (type === "wireless") {
+                imgSrc = "assets/icons/navbar/tab-6-useful-commands/wireless-techniques.png";
             } else if (type === "windows") {
-                imgSrc = "assets/icons/general/coloured/windows-coloured.png";
+                imgSrc = "assets/icons/navbar/tab-6-useful-commands/windows-search-list.png";
             } else if (type === "linux") {
-                imgSrc = "assets/icons/general/coloured/linux-coloured.png";
+                imgSrc = "assets/icons/navbar/tab-6-useful-commands/linux-search-list.png";
             }
 
             // check if a command can be splitted using #

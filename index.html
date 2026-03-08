@@ -1687,11 +1687,11 @@
                                         </a>
                                     </li>
 
-<!--                                    <li class="ms-auto" style="min-width: 50%;">-->
-<!--                                        &lt;!&ndash; Your searchbar &ndash;&gt;-->
-<!--                                        <div class="d-flex align-items-center justify-content-center w-100 h-100 border-vscode-blue rounded"-->
-<!--                                             id="useful-commands-search-input"></div>-->
-<!--                                    </li>-->
+                                    <!--                                    <li class="ms-auto" style="min-width: 50%;">-->
+                                    <!--                                        &lt;!&ndash; Your searchbar &ndash;&gt;-->
+                                    <!--                                        <div class="d-flex align-items-center justify-content-center w-100 h-100 border-vscode-blue rounded"-->
+                                    <!--                                             id="useful-commands-search-input"></div>-->
+                                    <!--                                    </li>-->
                                 </ul>
 
                                 <div class="tab-content container-l2-custom">
@@ -1974,11 +1974,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" id="useful-commands-adds-tab" data-bs-toggle="tab"
-                               href="#useful-commands-adds-content" role="tab">
+                            <a class="nav-link text-dark" id="useful-commands-web-techniques-tab" data-bs-toggle="tab"
+                               href="#useful-commands-web-techniques-content" role="tab">
                                 <img data-bs-toggle="tooltip" data-bs-placement="right"
-                                     title="Offensive AD & Windows pentesting tools explained"
-                                     src="assets/icons/navbar/tab-6-useful-commands/AD.png" width="25px"
+                                     title="Web pentesting techniques"
+                                     src="assets/icons/navbar/tab-6-useful-commands/web-techniques.png" width="25px"
                                      height="25px;">
                             </a>
                         </li>
@@ -1992,17 +1992,25 @@
                                      height="25px;">
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" id="useful-commands-wireless-techniques-tab" data-bs-toggle="tab"
+                               href="#useful-commands-wireless-techniques-content" role="tab">
+                                <img data-bs-toggle="tooltip" data-bs-placement="right"
+                                     title="Wireless pentesting techniques"
+                                     src="assets/icons/navbar/tab-6-useful-commands/wireless-techniques.png" width="25px"
+                                     height="25px;">
+                            </a>
+                        </li>
                         <li class="nav-item w-100">
-                            <!-- Your searchbar -->
+                            <!-- searchbar start -->
                             <div class="w-100 border-vscode-blue rounded" id="useful-commands-search-input">
                             </div>
+                            <!-- searchbar end -->
                         </li>
                     </ul>
                     <div class="tab-content" id="useful-commands-tab-content">
                         <!-- Command converter start -->
-                        <div class="tab-pane fade active show container-useful-commands"
-                             id="useful-commands-command-converter-content"
-                             role="tabpanel">
+                        <div class="tab-pane fade active show container-useful-commands" id="useful-commands-command-converter-content" role="tabpanel">
                             <div class="mt-2 mb-2">
                                 <h4> Command converter </h4>
                             </div>
@@ -2041,9 +2049,8 @@
                         </div>
                         <!-- command converter END -->
 
-                        <div class="tab-pane fade container-useful-commands"
-                             id="useful-commands-linux-vs-windows-content"
-                             role="tabpanel">
+                        <!-- linux vs windows start -->
+                        <div class="tab-pane fade container-useful-commands" id="useful-commands-linux-vs-windows-content" role="tabpanel">
                             <div class="mt-2 mb-2">
                                 <h4> Linux <small>vs</small> Windows </h4>
                             </div>
@@ -2052,12 +2059,13 @@
 
                             </div>
                         </div>
+                        <!-- linux vs windows end -->
 
-                        <div class="tab-pane fade container-useful-commands" id="useful-tools-pentesting-content"
-                             role="tabpanel">
+                        <!-- pentest tools start -->
+                        <div class="tab-pane fade container-useful-commands" id="useful-tools-pentesting-content" role="tabpanel">
                             <div style="max-height: 450px; overflow-y: scroll">
                                 <div class="mb-2 mt-2">
-                                    <h4> Pentesting tools & techniques </h4>
+                                    <h4> Pentesting tools </h4>
 
                                 </div>
                                 <div id="list-useful-tools-pentesting">
@@ -2065,23 +2073,24 @@
                                 </div>
                             </div>
                         </div>
+                        <!-- pentest tools end -->
 
-                        <div class="tab-pane fade container-useful-commands" id="useful-commands-adds-content"
-                             role="tabpanel">
+                        <!-- web techniques start -->
+                        <div class="tab-pane fade container-useful-commands" id="useful-commands-web-techniques-content" role="tabpanel">
                             <div>
                                 <div class="mt-2 mb-2">
-                                    <h4 class="useful-command-sync-time-explanation"> AD <small>&</small> Windows
-                                        pentesting tools
-                                    </h4>
+                                    <h4> Web techniques </h4>
                                 </div>
                                 <div style="max-height: 400px; overflow-y: scroll"
-                                     id="list-useful-commands-adds">
+                                     id="list-useful-commands-web-techniques">
 
                                 </div>
                             </div>
                         </div>
-                        <div class="tab-pane fade container-useful-commands"
-                             id="useful-commands-adds-techniques-content" role="tabpanel">
+                        <!-- web techniques end -->
+
+                        <!-- adds techniques start -->
+                        <div class="tab-pane fade container-useful-commands" id="useful-commands-adds-techniques-content" role="tabpanel">
                             <div>
                                 <div class="mt-2 mb-2">
                                     <h4 class="useful-command-sync-time-explanation"> AD pentesting techniques </h4>
@@ -2092,7 +2101,21 @@
                                 </div>
                             </div>
                         </div>
+                        <!-- adds techniques end -->
 
+                        <!-- wireless techniques start -->
+                        <div class="tab-pane fade container-useful-commands" id="useful-commands-wireless-techniques-content" role="tabpanel">
+                            <div>
+                                <div class="mt-2 mb-2">
+                                    <h4> Wireless pentesting techniques </h4>
+                                </div>
+                                <div style="max-height: 400px; overflow-y: scroll"
+                                     id="list-useful-wireless-techniques">
+
+                                </div>
+                            </div>
+                        </div>
+                        <!-- wireless techniques end -->
                     </div>
                 </div>
                 <!-- tab 6 (Useful commands) end -->
@@ -2602,20 +2625,21 @@
 <script src="assets/js/tabs/tab-4-shell-assistant/tab-4-shell-assistant.js"></script>
 <script src="assets/js/tabs/tab-4-shell-assistant/shells/shells.js"></script>
 <script src="assets/js/tabs/tab-5-checklist-assistant/tab-5-checklist-assistant.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-ad.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-osint.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-linux-privesc.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-windows-privesc.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-windows-post-exploitation.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-protocol-general.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-web.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-web-api.js"></script>
-<script src="assets/js/tabs/tab-5-checklist-assistant/checklist-stuck.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-ad.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-osint.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-linux-privesc.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-windows-privesc.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-windows-post-exploitation.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-protocol-general.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-web.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-web-api.js"></script>
+<script src="assets/js/tabs/tab-5-checklist-assistant/checklists/checklist-stuck.js"></script>
 <script src="assets/js/tabs/tab-6-useful-commands/tab-6-useful-commands.js"></script>
 <script src="assets/js/tabs/tab-6-useful-commands/commands/linux-vs-windows.js"></script>
-<script src="assets/js/tabs/tab-6-useful-commands/commands/adds.js"></script>
-<script src="assets/js/tabs/tab-6-useful-commands/commands/ad-techniques.js"></script>
 <script src="assets/js/tabs/tab-6-useful-commands/commands/pentest-tools.js"></script>
+<script src="assets/js/tabs/tab-6-useful-commands/commands/web-techniques.js"></script>
+<script src="assets/js/tabs/tab-6-useful-commands/commands/ad-techniques.js"></script>
+<script src="assets/js/tabs/tab-6-useful-commands/commands/wireless-techniques.js"></script>
 <script src="assets/js/tabs/tab-7-resources/tab-7-resources.js"></script>
 <script src="assets/js/tabs/tab-7-resources/resources.js"></script>
 <!-- TABS END -->

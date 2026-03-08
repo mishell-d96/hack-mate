@@ -9,7 +9,7 @@ class UsefulCommandList {
      *
      * build an entire UsefulCommandList using an bootstrap accordion structure
      */
-    buildUsefulCommandList(linuxVsWindows = false) {
+    buildUsefulCommandList(linuxVsWindows = false, type = false) {
         let containerElement = document.getElementById(this.containerId)
         containerElement.classList.add("accordion");
 
@@ -19,14 +19,14 @@ class UsefulCommandList {
             const hashedChapter = Hashing.hashMD5(JSON.stringify(this.jsonUsefulCommandList[i]));
 
             // accordion item is build here
-            let UsefulCommandListChapter = this.#buildUsefulCommandListChapter(hashedChapter, chapter)
+            let UsefulCommandListChapter = this.#buildUsefulCommandListChapter(hashedChapter, chapter, this.jsonUsefulCommandList[i].chapter_commands.length)
             let UsefulCommandListContent = null
 
             // if it is a linux vs a windows equivalent, write it in the 'if', otherwise pass it to the else
             if (linuxVsWindows) {
                 UsefulCommandListContent = this.#buildUsefulCommandListContentLinuxVsWindows(hashedChapter, chapter, this.jsonUsefulCommandList[i].chapter_commands)
             } else {
-                UsefulCommandListContent = this.#buildUsefulCommandListContent(hashedChapter, chapter, this.jsonUsefulCommandList[i].chapter_commands)
+                UsefulCommandListContent = this.#buildUsefulCommandListContent(hashedChapter, chapter, this.jsonUsefulCommandList[i].chapter_commands, type)
             }
 
             // append the accordion item to the accordion container
@@ -37,23 +37,42 @@ class UsefulCommandList {
         return containerElement
     }
 
-    #buildUsefulCommandListChapter(hashedChapter, chapter) {
+    #buildUsefulCommandListChapter(hashedChapter, chapter, commandCount) {
         // accordion item container
         let accordionItem = createElement("div", ["accordion-item", "border-vscode-blue", "rounded"]);
+        accordionItem.style.cssText = "margin-top: 1px;"
 
-        // header if tge accordion item
+        // header of the accordion item
         let accordionHeader = createElement("h2", ["accordion-header", "rounded"]);
         accordionHeader.setAttribute("id", `heading-${hashedChapter}`);
 
         // button to click on
-        let accordionButton = createElement("button", ["accordion-button", "collapsed", "btn-outline-custom", "rounded"]);
+        let accordionButton = createElement("button", ["accordion-button", "collapsed", "btn-outline-custom", "rounded", "d-flex", "justify-content-between"]);
         accordionButton.setAttribute("type", "button");
         accordionButton.setAttribute("data-bs-toggle", "collapse");
         accordionButton.setAttribute("data-bs-target", `#collapse-${hashedChapter}`);
         accordionButton.setAttribute("aria-expanded", "false");
         accordionButton.setAttribute("aria-controls", `collapse-${hashedChapter}`);
         accordionButton.style.cssText = "max-height: 36.6px; outline: none;";
-        accordionButton.innerText = chapter;
+
+        // chapter title (left)
+        let titleSpan = createElement("span", ["w-100"]);
+        titleSpan.innerText = chapter;
+
+        // command count badge (right)
+        let badgeContainer = createElement("div", ["w-50", "d-flex", "justify-content-end", "align-items-center"]);
+        let badgeNumber = createElement("span", []);
+        badgeNumber.innerText = commandCount;
+        badgeNumber.style.cssText = "font-weight: bold; font-size: 0.9em; color: rgba(255,255,255,0.5);";
+        let badgeText = createElement("span", []);
+        badgeText.innerText = "\u00A0items";
+        badgeText.style.cssText = "font-size: 0.8em; color: rgba(255,255,255,0.25);";
+        badgeContainer.style.cssText = "margin-right: 10px;";
+        badgeContainer.appendChild(badgeNumber);
+        badgeContainer.appendChild(badgeText);
+
+        accordionButton.appendChild(titleSpan);
+        accordionButton.appendChild(badgeContainer);
 
         // append the button to the header
         accordionHeader.appendChild(accordionButton);
@@ -64,7 +83,7 @@ class UsefulCommandList {
     }
 
     // variation 1
-    #buildUsefulCommandListContent(hashedChapter, chapter, chapterCommands) {
+    #buildUsefulCommandListContent(hashedChapter, chapter, chapterCommands, type) {
         let accordionCollapse = createElement("div", ["accordion-collapse", "collapse"]);
         accordionCollapse.setAttribute("id", `collapse-${hashedChapter}`);
         accordionCollapse.setAttribute("aria-labelledby", `heading-${hashedChapter}`);
@@ -93,7 +112,7 @@ class UsefulCommandList {
         `;
 
         for (let i = 0; i < chapterCommands.length; i++) {
-            ul.appendChild(this.#buildUsefulCommandElement(chapterCommands[i], hashedChapter, i + 1));
+            ul.appendChild(this.#buildUsefulCommandElement(chapterCommands[i], hashedChapter, i + 1, type));
         }
 
         accordionBody.appendChild(listSearch)
@@ -124,8 +143,6 @@ class UsefulCommandList {
         listHeader1.innerHTML = "<strong>Linux command</strong>"
         let listHeader2 = createElement("span", ["font-weight-bold", "w-50", "ms-1"]);
         listHeader2.innerHTML = "<strong>Windows equivalent</strong>"
-        listHeader1.style.cssText = "border-bottom: 2px solid black;"
-        listHeader2.style.cssText = "border-bottom: 2px solid black;"
         listHeaders.appendChild(listHeader1)
         listHeaders.appendChild(listHeader2)
 
@@ -155,7 +172,7 @@ class UsefulCommandList {
     }
 
     // variation 1
-    #buildUsefulCommandElement(usefulChapterCommand, hashedChapter, index) {
+    #buildUsefulCommandElement(usefulChapterCommand, hashedChapter, index, type) {
         // Create the list item element
         let li = createElement("li", ["p-0", "m-0"]);
         li.style.cssText = "width: 100%;";
@@ -190,7 +207,11 @@ class UsefulCommandList {
         codeElementModal.classList.add("mt-1")
 
         // add basic command + modalId to the search array
-        this.appendTousefullCommandsSearchList({ "command": usefulChapterCommand.command, "modalId": `useful-command-modal-${hashedChapter}-${index}`, "type": "pentest"})
+        this.appendTousefullCommandsSearchList({
+            "command": usefulChapterCommand.command,
+            "modalId": `useful-command-modal-${hashedChapter}-${index}`,
+            "type": type
+        })
 
         // Append code elements to their respective containers
         commandContainer.appendChild(codeElement);
@@ -267,8 +288,16 @@ class UsefulCommandList {
         codeElementWindowsModal.classList.add("mt-1")
 
         // add linux + windows basic command + modalId to the search array
-        this.appendTousefullCommandsSearchList({ "command": usefulChapterCommand.linux_basic_command, "modalId": `useful-command-modal-${hashedChapter}-${index}-linux`,"type": "linux" })
-        this.appendTousefullCommandsSearchList({ "command": usefulChapterCommand.windows_basic_command, "modalId": `useful-command-modal-${hashedChapter}-${index}-windows`, "type": "windows" })
+        this.appendTousefullCommandsSearchList({
+            "command": usefulChapterCommand.linux_basic_command,
+            "modalId": `useful-command-modal-${hashedChapter}-${index}-linux`,
+            "type": "linux"
+        })
+        this.appendTousefullCommandsSearchList({
+            "command": usefulChapterCommand.windows_basic_command,
+            "modalId": `useful-command-modal-${hashedChapter}-${index}-windows`,
+            "type": "windows"
+        })
 
         // Append code elements to their respective containers
         linuxCommandContainer.appendChild(codeElementLinux);

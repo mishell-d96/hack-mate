@@ -480,12 +480,21 @@ const tabsSorted = {
                 }
             ,
 
-            "#useful-commands-adds-content":
+            "#useful-commands-web-techniques-content":
                 {
                     "name":
-                        "ADDS Commands",
+                        "Web techniques",
                     "img_path":
-                        "assets/icons/navbar/tab-6-useful-commands/AD.png"
+                        "assets/icons/navbar/tab-6-useful-commands/web-techniques.png"
+                }
+            ,
+
+            "#useful-commands-wireless-techniques-content":
+                {
+                    "name":
+                        "Wireless techniques",
+                    "img_path":
+                        "assets/icons/navbar/tab-6-useful-commands/wireless-techniques.png"
                 }
             ,
 

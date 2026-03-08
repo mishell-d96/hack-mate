@@ -897,7 +897,7 @@ cat file.txt | grep -v "^root\\|^kali" # exclude lines starting with root or kal
 cat file.txt | grep -n "search_string"
 
 # 6. Search recursive in files from the current directory in files
-grep -rni ./ -e 'password
+grep -rni ./ -e 'password'
 
 # 7. Search in a file, but retain a fixed amount of characters before and after the searchterm
 grep -i -E -o ".{0,1}/SEARCHTERM.{0,50}." filet.txt'
