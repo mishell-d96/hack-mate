@@ -896,9 +896,10 @@ https://gtfobins.org/
 # - version vulnerabilities (in the script itself and imports used)
 # - if it allows shell escapes
 # - look for system/library calls (strace/ltrace)
-# - check if you can overwrite 
-#   - the binary.
-#   - the folder before the binary`,
+# - check if you can 
+#   - Overwrite the binary;
+#   - Overwrite the folder before the binaryl
+#   - Load a malicious config (.e.g. : the binary 'needrestart' utilizes a 'perl' config file)`,
                 code_language: bash,
             },
             {
@@ -1145,12 +1146,12 @@ cp /shared/directory/passwd /etc/passwd
         checks: [
             {
                 title: "Quick search flags",
-                description: "",
-                code: `# 1. search for the files 'local.txt' and 'proof.txt'
+                description: "Quickly search for the flags within a CTF environment",
+                code: `# 1. search for the files 'local.txt' and 'proof.txt' (Offsec)
 find / \\( -iname "local.txt" -o -iname "proof.txt" \\) -exec sh -c 'echo -e "\\n[+] $1"; cat "$1"' _ {} \\; 2>/dev/null
 
-# 2. OSCP manner
-find / \\( -iname "local.txt" -o -iname "proof.txt" \\) -exec sh -c 'printf "cat %s && whoami && ifconfig\\n" "$1"' _ {} \\; 2>/dev/null`,
+# 2. search for the files 'user.txt' and 'root.txt' (HTB)
+find / \\( -iname "user.txt" -o -iname "root.txt" \\) -exec sh -c 'echo -e "\\n[+] $1"; cat "$1"' _ {} \\; 2>/dev/null`,
                 code_language: bash,
             },
             {
