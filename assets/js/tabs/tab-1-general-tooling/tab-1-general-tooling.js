@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Code Highlighter
     GT_buildCodeHighlighter();
+
+    // syntax checker (button in code highlighter tab)
+    GT_buildSyntaxChecker();
 });
 
 function GT_encoder() {
@@ -74,8 +77,12 @@ function GT_buildCodeHighlighter() {
         updateCodeElement(codeHighlightOutput.querySelector("code"), codeHighlightInput.value, codeHighlightSelect);
     };
 
-    codeHighlightInput.addEventListener("input", updateCodeHighlight);
-    codeHighlightSelect.addEventListener("change", updateCodeHighlight);
+    codeHighlightInput.addEventListener("input", function () {
+        updateCodeHighlight()
+    });
+    codeHighlightSelect.addEventListener("change", function () {
+        updateCodeHighlight
+    });
 
     screenshotElement.addEventListener("click", () => {
         captureAndCopyCodeElementToClipboard(codeHighlightOutput.querySelector("code"), codeHighlightSelect.value);
@@ -89,6 +96,23 @@ function GT_buildCodeHighlighter() {
     });
 
     updateCodeHighlight();
+}
+
+/**
+ * GT_buildSyntaxChecker()
+ *
+ * Creates the "Syntax checker" button listener.
+ * Call this once during page init (e.g. inside GT_buildCodeHighlighter).
+ */
+function GT_buildSyntaxChecker() {
+    const btn = document.getElementById("general-tooling-syntax-checker-button");
+    if (!btn) return;
+
+    btn.addEventListener("click", () => {
+        const input = document.getElementById("general-tooling-code-highlighter-input");
+        if (!input || !input.value.trim()) return;
+        openSyntaxCheckerModal(input.value);
+    });
 }
 
 /**

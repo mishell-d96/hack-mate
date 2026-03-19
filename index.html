@@ -491,27 +491,39 @@
                                     <h4> Code Highlighter </h4>
                                 </div>
 
-                                <div class="form-group w-100">
-                                    <span>Language</span>
-                                    <select class="form-select" id="general-tooling-code-highlighter-options">
-                                        <option value="language-xml"> html &amp; xml</option>
-                                        <option value="language-javascript"> javascript</option>
-                                        <option value="language-python"> python</option>
-                                        <option value="language-bash"> bash</option>
-                                        <option value="language-powershell"> powershell</option>
-                                        <option value="language-sql"> sql</option>
-                                        <option value="language-pgsql"> pgsql</option>
-                                        <option value="language-json"> json</option>
-                                        <option value="language-css"> css</option>
-                                        <option value="language-dockerfile"> dockerfile</option>
-                                        <option value="language-go"> golang</option>
-                                        <option value="language-markdown"> markdown</option>
-                                        <option value="language-perl"> perl</option>
-                                        <option value="language-php"> php</option>
-                                        <option value="language-plaintext"> plaintext</option>
-                                        <option value="language-yml"> yml</option>
-                                        <option value="language-ini"> ini</option>
-                                    </select>
+                                <div class="w-100 d-flex justify-content-between">
+                                    <div class="form-group w-75 me-1">
+                                        <span>Language</span>
+                                        <select class="form-select" id="general-tooling-code-highlighter-options">
+                                            <option value="language-xml"> html &amp; xml</option>
+                                            <option value="language-javascript"> javascript</option>
+                                            <option value="language-python"> python</option>
+                                            <option value="language-bash"> bash</option>
+                                            <option value="language-powershell"> powershell</option>
+                                            <option value="language-sql"> sql</option>
+                                            <option value="language-pgsql"> pgsql</option>
+                                            <option value="language-json"> json</option>
+                                            <option value="language-css"> css</option>
+                                            <option value="language-dockerfile"> dockerfile</option>
+                                            <option value="language-go"> golang</option>
+                                            <option value="language-markdown"> markdown</option>
+                                            <option value="language-perl"> perl</option>
+                                            <option value="language-php"> php</option>
+                                            <option value="language-plaintext"> plaintext</option>
+                                            <option value="language-yml"> yml</option>
+                                            <option value="language-ini"> ini</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="w-25">
+                                        <span>&nbsp;</span>
+                                        <button class="btn w-100 btn-outline-custom"
+                                                id="general-tooling-syntax-checker-button"
+                                                data-bs-toggle="tooltip" data-bs-placement="top"
+                                                data-bs-title="This options checks if all tags, brackets, parentheses... are properly closed.">
+                                            Breakpoint checker
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="form-group mt-1">
@@ -545,7 +557,8 @@
                                                  style="position: absolute; bottom: 45px; right: 14px;"
                                                  data-bs-toggle="tooltip" data-bs-placement="right"
                                                  title="Save screenshot to clipboard"
-                                                 src="assets/icons/general/screenshot.png" height="23px" width="23px"
+                                                 src="assets/icons/general/screenshot.png" height="23px"
+                                                 width="23px"
                                                  alt="screenshot">
 
                                             <img class="copy-icon-code"
@@ -568,7 +581,8 @@
                 <div class="tab-pane fade" id="tab2">
 
                     <!-- Nested tabs for Enum 2 START -->
-                    <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-4" id="enum-tooling-tab" role="tablist">
+                    <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-4" id="enum-tooling-tab"
+                        role="tablist">
 
                         <li class="nav-item">
                             <a class="nav-link active" id="enum-tooling-spider-nav-item" data-bs-toggle="tab"
@@ -633,7 +647,8 @@
                                 <div>
                                     <div class="d-flex justify-content-between">
                                         <button class="btn btn-outline-custom w-100"
-                                                id="enum-tooling-spider-start-button" value="spiderCurrentWebsite">Start
+                                                id="enum-tooling-spider-start-button" value="spiderCurrentWebsite">
+                                            Start
                                             spider
                                         </button>
                                     </div>
@@ -678,7 +693,8 @@
                                     <span>Act on current page</span>
                                     <div class="d-flex justify-content-between">
                                         <button class="btn btn-outline-custom w-50 me-1"
-                                                id="enum-tooling-highlight-forms-cp" value="highlightForms"> Highlight
+                                                id="enum-tooling-highlight-forms-cp" value="highlightForms">
+                                            Highlight
                                             <br>
                                             <small class="consolas-text">&lt;form&gt;</small>
                                         </button>
@@ -689,7 +705,8 @@
                                             <small class="consolas-text">&lt;input type="hidden"&gt;</small>
                                         </button>
                                         <button class="btn btn-sm btn-outline-custom w-50 me-1"
-                                                id="enum-tooling-highlight-inputs-cp" value="highlightInputs"> Highlight
+                                                id="enum-tooling-highlight-inputs-cp" value="highlightInputs">
+                                            Highlight
                                             <br>
                                             <small class="consolas-text">&lt;input type="*"&gt;</small>
                                         </button>
@@ -835,7 +852,8 @@
                         <div class="tab-pane fade" id="enum-tooling-monitor" role="tabpanel">
 
                             <!-- tab switcher monitor START -->
-                            <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-3" id="enum-tooling-monitor-tab"
+                            <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-3"
+                                id="enum-tooling-monitor-tab"
                                 role="tablist">
 
                                 <li class="nav-item">
@@ -876,7 +894,8 @@
                             <div class="tab-content">
                                 <!-- postmessage monitor start-->
                                 <div class="tab-pane fade show active mt-1"
-                                     id="enum-tooling-postmessage-monitor-tab" style="height: 420px" role="tabpanel">
+                                     id="enum-tooling-postmessage-monitor-tab" style="height: 420px"
+                                     role="tabpanel">
 
                                     <div class="d-flex justify-content-start">
                                         <h6 class="mt-1">
@@ -968,7 +987,8 @@
                                href="#exploit-assistant-sql-injection" role="tab">
                                 <img data-bs-toggle="tooltip" data-bs-placement="right"
                                      title="SQL injection assistant"
-                                     src="assets/icons/navbar/tab-3-exploit-assistant/sql-injection.png" width="25px"
+                                     src="assets/icons/navbar/tab-3-exploit-assistant/sql-injection.png"
+                                     width="25px"
                                      height="25px">
                             </a>
                         </li>
@@ -987,7 +1007,8 @@
                         <li class="nav-item">
                             <a class="nav-link" id="exploit-assistant-file-upload-nav-item" data-bs-toggle="tab"
                                href="#exploit-assistant-file-upload" role="tab">
-                                <img data-bs-toggle="tooltip" data-bs-placement="right" title="File upload assistant"
+                                <img data-bs-toggle="tooltip" data-bs-placement="right"
+                                     title="File upload assistant"
                                      src="assets/icons/navbar/tab-3-exploit-assistant/file-upload.png" width="25px"
                                      height="25px">
                             </a>
@@ -1010,7 +1031,8 @@
                         <div class="tab-pane fade show active" id="exploit-assistant-xss" role="tabpanel"
                              style="height: 485px">
                             <div class="d-flex flex-column justify-content-between">
-                                <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-3" id="exploit-assistant-main"
+                                <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-3"
+                                    id="exploit-assistant-main"
                                     role="tablist">
 
                                     <li class="nav-item">
@@ -1951,15 +1973,18 @@
                             <a class="nav-link text-dark" id="useful-commands-command-converter-tab"
                                data-bs-toggle="tab"
                                href="#useful-commands-command-converter-content" role="tab">
-                                <img src="assets/icons/navbar/tab-6-useful-commands/command-converter.png" width="25px"
+                                <img src="assets/icons/navbar/tab-6-useful-commands/command-converter.png"
+                                     width="25px"
                                      height="25px;" data-bs-toggle="tooltip" data-bs-placement="right"
                                      title="Command converter">
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" id="useful-commands-linux-vs-windows-tab" data-bs-toggle="tab"
+                            <a class="nav-link text-dark" id="useful-commands-linux-vs-windows-tab"
+                               data-bs-toggle="tab"
                                href="#useful-commands-linux-vs-windows-content" role="tab">
-                                <img src="assets/icons/navbar/tab-6-useful-commands/linux-vs-windows.png" width="25px"
+                                <img src="assets/icons/navbar/tab-6-useful-commands/linux-vs-windows.png"
+                                     width="25px"
                                      height="25px;" data-bs-toggle="tooltip" data-bs-placement="right"
                                      title="Linux vs Windows commands">
                             </a>
@@ -1974,7 +1999,8 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" id="useful-commands-web-techniques-tab" data-bs-toggle="tab"
+                            <a class="nav-link text-dark" id="useful-commands-web-techniques-tab"
+                               data-bs-toggle="tab"
                                href="#useful-commands-web-techniques-content" role="tab">
                                 <img data-bs-toggle="tooltip" data-bs-placement="right"
                                      title="Web pentesting techniques"
@@ -1984,7 +2010,8 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark" id="useful-commands-adds-techniques-tab" data-bs-toggle="tab"
+                            <a class="nav-link text-dark" id="useful-commands-adds-techniques-tab"
+                               data-bs-toggle="tab"
                                href="#useful-commands-adds-techniques-content" role="tab">
                                 <img data-bs-toggle="tooltip" data-bs-placement="right"
                                      title="AD pentesting techniques"
@@ -1993,11 +2020,13 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" id="useful-commands-wireless-techniques-tab" data-bs-toggle="tab"
+                            <a class="nav-link text-dark" id="useful-commands-wireless-techniques-tab"
+                               data-bs-toggle="tab"
                                href="#useful-commands-wireless-techniques-content" role="tab">
                                 <img data-bs-toggle="tooltip" data-bs-placement="right"
                                      title="Wireless pentesting techniques"
-                                     src="assets/icons/navbar/tab-6-useful-commands/wireless-techniques.png" width="25px"
+                                     src="assets/icons/navbar/tab-6-useful-commands/wireless-techniques.png"
+                                     width="25px"
                                      height="25px;">
                             </a>
                         </li>
@@ -2010,7 +2039,8 @@
                     </ul>
                     <div class="tab-content" id="useful-commands-tab-content">
                         <!-- Command converter start -->
-                        <div class="tab-pane fade active show container-useful-commands" id="useful-commands-command-converter-content" role="tabpanel">
+                        <div class="tab-pane fade active show container-useful-commands"
+                             id="useful-commands-command-converter-content" role="tabpanel">
                             <div class="mt-2 mb-2">
                                 <h4> Command converter </h4>
                             </div>
@@ -2050,7 +2080,8 @@
                         <!-- command converter END -->
 
                         <!-- linux vs windows start -->
-                        <div class="tab-pane fade container-useful-commands" id="useful-commands-linux-vs-windows-content" role="tabpanel">
+                        <div class="tab-pane fade container-useful-commands"
+                             id="useful-commands-linux-vs-windows-content" role="tabpanel">
                             <div class="mt-2 mb-2">
                                 <h4> Linux <small>vs</small> Windows </h4>
                             </div>
@@ -2062,7 +2093,8 @@
                         <!-- linux vs windows end -->
 
                         <!-- pentest tools start -->
-                        <div class="tab-pane fade container-useful-commands" id="useful-tools-pentesting-content" role="tabpanel">
+                        <div class="tab-pane fade container-useful-commands" id="useful-tools-pentesting-content"
+                             role="tabpanel">
                             <div style="max-height: 450px; overflow-y: scroll">
                                 <div class="mb-2 mt-2">
                                     <h4> Pentesting tools </h4>
@@ -2076,7 +2108,8 @@
                         <!-- pentest tools end -->
 
                         <!-- web techniques start -->
-                        <div class="tab-pane fade container-useful-commands" id="useful-commands-web-techniques-content" role="tabpanel">
+                        <div class="tab-pane fade container-useful-commands"
+                             id="useful-commands-web-techniques-content" role="tabpanel">
                             <div>
                                 <div class="mt-2 mb-2">
                                     <h4> Web techniques </h4>
@@ -2090,7 +2123,8 @@
                         <!-- web techniques end -->
 
                         <!-- adds techniques start -->
-                        <div class="tab-pane fade container-useful-commands" id="useful-commands-adds-techniques-content" role="tabpanel">
+                        <div class="tab-pane fade container-useful-commands"
+                             id="useful-commands-adds-techniques-content" role="tabpanel">
                             <div>
                                 <div class="mt-2 mb-2">
                                     <h4 class="useful-command-sync-time-explanation"> AD pentesting techniques </h4>
@@ -2104,7 +2138,8 @@
                         <!-- adds techniques end -->
 
                         <!-- wireless techniques start -->
-                        <div class="tab-pane fade container-useful-commands" id="useful-commands-wireless-techniques-content" role="tabpanel">
+                        <div class="tab-pane fade container-useful-commands"
+                             id="useful-commands-wireless-techniques-content" role="tabpanel">
                             <div>
                                 <div class="mt-2 mb-2">
                                     <h4> Wireless pentesting techniques </h4>
@@ -2219,7 +2254,8 @@
                         <div id="terminal-output"
                              style="white-space: pre-line; height: 250px; overflow-y: auto; border: 1px solid #005f99; border-radius: 5px; font-family: consolas"
                              class="p-1 bg-code-4"></div>
-                        <input class="mt-1 bg-code-4" id="terminal-input" type="text" placeholder="Type your command..."
+                        <input class="mt-1 bg-code-4" id="terminal-input" type="text"
+                               placeholder="Type your command..."
                                value="help" autofocus
                                style="width: 100%; background: linear-gradient(90deg, #2a2c2d, #1c1c1c); color: #FFFFFF; border: 1px solid #005f99; padding: 0.5rem; outline: none; border-radius: 5px;">
                     </div>
@@ -2296,7 +2332,8 @@
 
                         <div class="tab-content scrollbar-visible mt-2"
                              style="min-height: 275px; max-height: 275px; overflow-y: scroll">
-                            <div class="tab-pane fade show active h-100 mt-1" id="pentest-parameters-general-content"
+                            <div class="tab-pane fade show active h-100 mt-1"
+                                 id="pentest-parameters-general-content"
                                  role="tabpanel">
                                 <h6>
                                     General pentest parameters
@@ -2313,7 +2350,8 @@
                                                          data-bs-title="IP or hostname of the target machine. Example: 10.10.10.5 or target.htb">
                                                 </label>
                                                 <div class="w-100">
-                                                    <select id="pentest-parameters-RHOST" class="virtual-select-general"
+                                                    <select id="pentest-parameters-RHOST"
+                                                            class="virtual-select-general"
                                                             data-custom-object="true"
                                                             name="native-select" placeholder="{{RHOST}}"
                                                             data-search="true"
@@ -2438,7 +2476,8 @@
 
                             </div>
 
-                            <div class="tab-pane fade mt-1 h-100" id="pentest-parameters-AD-content" role="tabpanel">
+                            <div class="tab-pane fade mt-1 h-100" id="pentest-parameters-AD-content"
+                                 role="tabpanel">
 
                                 <h6>
                                     Active Directory pentest parameters
@@ -2457,7 +2496,8 @@
                                                          data-bs-toggle="tooltip"
                                                          data-bs-title="NetBIOS or short name of the AD domain. Example: CORP, CONTOSO">
                                                 </label>
-                                                <select id="pentest-parameters-DOMAIN" class="virtual-select-general"
+                                                <select id="pentest-parameters-DOMAIN"
+                                                        class="virtual-select-general"
                                                         data-custom-object="true"
                                                         name="native-select" placeholder="{{DOMAIN}}"
                                                         data-search="true"
@@ -2476,7 +2516,8 @@
                                                          data-bs-toggle="tooltip"
                                                          data-bs-title="Top-level DNS suffix of the domain. Example: local, com, internal">
                                                 </label>
-                                                <select id="pentest-parameters-ROOTDNS" class="virtual-select-general"
+                                                <select id="pentest-parameters-ROOTDNS"
+                                                        class="virtual-select-general"
                                                         data-custom-object="true"
                                                         name="native-select" placeholder="{{ROOTDNS}}"
                                                         data-search="true"
@@ -2494,7 +2535,8 @@
                                                          data-bs-toggle="tooltip"
                                                          data-bs-title="Computer name of the target machine. Example: DC01, WS-PC023">
                                                 </label>
-                                                <select id="pentest-parameters-HOSTNAME" class="virtual-select-general"
+                                                <select id="pentest-parameters-HOSTNAME"
+                                                        class="virtual-select-general"
                                                         data-custom-object="true"
                                                         name="native-select" placeholder="{{HOSTNAME}}"
                                                         data-search="true"
@@ -2569,7 +2611,8 @@
                                                          data-bs-toggle="tooltip"
                                                          data-bs-title="Name of the AD Certificate Authority for ADCS attacks. Example: CORP-DC01-CA">
                                                 </label>
-                                                <select id="pentest-parameters-CA-NAME" class="virtual-select-general"
+                                                <select id="pentest-parameters-CA-NAME"
+                                                        class="virtual-select-general"
                                                         data-custom-object="true"
                                                         name="native-select" placeholder="{{CA-NAME}}"
                                                         data-search="true"
@@ -2613,6 +2656,7 @@
 
 <!-- TABS START -->
 <script src="assets/js/tabs/tab-1-general-tooling/tab-1-general-tooling.js"></script>
+<script src="assets/js/tabs/tab-1-general-tooling/scripts/tab-1-syntax-checker.js"></script>
 <script src="assets/js/tabs/tab-2-enum-tooling/tab-2-enum-tooling.js"></script>
 <script src="assets/js/tabs/tab-3-exploit-assistant/xss/xss-payloads.js"></script>
 <script src="assets/js/tabs/tab-3-exploit-assistant/xss/xss-exploitation.js"></script>
