@@ -11,6 +11,7 @@ function initUsefulCommandListContent() {
     new UsefulCommandList(usefullCommandList.pentest_tools, "list-useful-tools-pentesting").buildUsefulCommandList(false, "pentest")
     new UsefulCommandList(usefullCommandList.web_techniques, "list-useful-commands-web-techniques").buildUsefulCommandList(false, "web")
     new UsefulCommandList(usefullCommandList.ad_techniques, "list-useful-ad-techniques").buildUsefulCommandList(false, "ad")
+    new UsefulCommandList(usefullCommandList.cloud_techniques, "list-useful-cloud-techniques").buildUsefulCommandList(false, "cloud")
     new UsefulCommandList(usefullCommandList.wireless_techniques, "list-useful-wireless-techniques").buildUsefulCommandList(false, "wireless")
 
     // build the search list
@@ -134,6 +135,8 @@ function addUsefullCommandsSearchListEventListener(commandsSearchList) {
                 imgSrc = "assets/icons/navbar/tab-6-useful-commands/web-techniques.png";
             } else if (type === "ad") {
                 imgSrc = "assets/icons/navbar/tab-6-useful-commands/AD-techniques.png";
+            } else if (type === "cloud") {
+                imgSrc = "assets/icons/navbar/tab-6-useful-commands/cloud-techniques.png";
             } else if (type === "wireless") {
                 imgSrc = "assets/icons/navbar/tab-6-useful-commands/wireless-techniques.png";
             } else if (type === "windows") {

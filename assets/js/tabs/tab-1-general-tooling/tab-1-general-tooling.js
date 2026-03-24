@@ -81,7 +81,7 @@ function GT_buildCodeHighlighter() {
         updateCodeHighlight()
     });
     codeHighlightSelect.addEventListener("change", function () {
-        updateCodeHighlight
+        updateCodeHighlight()
     });
 
     screenshotElement.addEventListener("click", () => {

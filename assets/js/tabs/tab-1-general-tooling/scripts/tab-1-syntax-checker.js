@@ -1,3 +1,4 @@
+
 /**
  * openSyntaxCheckerModal()
  *
@@ -17,7 +18,7 @@ function openSyntaxCheckerModal(code) {
     const result = checkSyntax(code);
 
     // ── Wrapper fills modal height ──
-    const wrapper = createElement("div", ["d-flex", "flex-column", "h-100", "gap-2"]);
+    const wrapper = createElement("div", ["d-flex", "flex-column", "h-100", "p-0", "gap-2"]);
 
     // ── Code element (fills remaining space) ──
     const codeContainer = createElement("div", ["d-flex", "justify-content-between", "rounded", "border-vscode-blue", "bg-code-4"]);
@@ -50,8 +51,8 @@ function openSyntaxCheckerModal(code) {
     // ── Create + open modal ──
     const modal = new Modal(
         modalId,
-        "assets/icons/general/syntax-checker.png",
-        "assets/icons/general/syntax-checker.png",
+        "#",
+        "#",
         0, 0,
         "Breakpoint checker",
         "Breakpoint checker"
@@ -82,74 +83,123 @@ function injectSyntaxCheckerStyles() {
 /**
  * checkSyntax()
  *
+ * Context-aware analysis: characters inside a quoted string
+ * are ignored. Only structural (unquoted) characters are checked.
+ *
  * Everything before the first mismatch is greyed out (#858585).
  * Mismatch characters get a colored background + flicker.
- * Text after the first mismatch that is not itself an error stays default.
  *
  * @param {string} code
  * @returns {object}
  */
 function checkSyntax(code) {
-    const pairs = [
+    const pairDefs = [
         { open: '(', close: ')', name: 'Parentheses',   color: '#c586c0' },
         { open: '{', close: '}', name: 'Curly brackets', color: '#dcdcaa' },
         { open: '[', close: ']', name: 'Brackets',       color: '#6a9955' },
         { open: '<', close: '>', name: 'Angle brackets', color: '#569cd6' },
     ];
-    const quotes = [
+    const quoteDefs = [
         { char: '`',  name: 'Backtick',    color: '#ce9178' },
         { char: "'",  name: 'Single quote', color: '#4ec9b0' },
         { char: '"',  name: 'Double quote', color: '#9cdcfe' },
     ];
 
+    // Build lookup maps
+    const openToClose = {};
+    const closeToOpen = {};
+    const pairColor = {};
+    for (const p of pairDefs) {
+        openToClose[p.open] = p.close;
+        closeToOpen[p.close] = p.open;
+        pairColor[p.open] = p.color;
+        pairColor[p.close] = p.color;
+    }
+    const quoteChars = new Set(quoteDefs.map(q => q.char));
+    const quoteColor = {};
+    const quoteName = {};
+    for (const q of quoteDefs) {
+        quoteColor[q.char] = q.color;
+        quoteName[q.char] = q.name;
+    }
+
     const mismatches = [];
     const errorPositions = new Set();
 
-    for (const pair of pairs) {
-        const stack = [];
-        for (let i = 0; i < code.length; i++) {
-            if (code[i] === pair.open) stack.push(i);
-            if (code[i] === pair.close) {
-                if (stack.length > 0) {
-                    stack.pop();
-                } else {
-                    errorPositions.add(i);
-                    mismatches.push({ name: pair.name, type: 'extra_close', char: pair.close, pos: i, color: pair.color });
-                }
+    // ── Independent stack per bracket type ──
+    const stacks = {};
+    for (const p of pairDefs) {
+        stacks[p.open] = [];  // each pair type gets its own stack
+    }
+
+    let inQuote = null;
+    let quoteOpenPos = -1;
+
+    for (let i = 0; i < code.length; i++) {
+        const ch = code[i];
+
+        // Inside a quoted string: only look for the closing quote
+        if (inQuote !== null) {
+            if (ch === inQuote) {
+                inQuote = null;
             }
+            continue;
         }
-        for (const pos of stack) {
+
+        // Quote open
+        if (quoteChars.has(ch)) {
+            inQuote = ch;
+            quoteOpenPos = i;
+            continue;
+        }
+
+        // Bracket open
+        if (openToClose[ch]) {
+            stacks[ch].push(i);
+            continue;
+        }
+
+        // Bracket close
+        if (closeToOpen[ch]) {
+            const openChar = closeToOpen[ch];
+            if (stacks[openChar].length > 0) {
+                stacks[openChar].pop();
+            } else {
+                errorPositions.add(i);
+                const pName = pairDefs.find(p => p.close === ch)?.name || ch;
+                mismatches.push({ name: pName, type: 'extra_close', char: ch, pos: i, color: pairColor[ch] });
+            }
+            continue;
+        }
+    }
+
+    // Unclosed quote — flag only the quote, not brackets
+    if (inQuote !== null) {
+        errorPositions.add(quoteOpenPos);
+        mismatches.push({ name: quoteName[inQuote], type: 'unclosed', char: inQuote, pos: quoteOpenPos, color: quoteColor[inQuote] });
+    }
+
+    // Unclosed brackets — each type checked independently
+    for (const p of pairDefs) {
+        while (stacks[p.open].length) {
+            const pos = stacks[p.open].pop();
+            // If an unclosed quote swallowed the closing bracket, skip it
+            if (inQuote !== null && pos < quoteOpenPos) continue;
             errorPositions.add(pos);
-            mismatches.push({ name: pair.name, type: 'unclosed', char: pair.open, pos: pos, color: pair.color });
+            mismatches.push({ name: p.name, type: 'unclosed', char: p.open, pos: pos, color: p.color });
         }
     }
 
-    for (const q of quotes) {
-        const count = countChar(code, q.char);
-        if (count % 2 !== 0) {
-            let toggle = false, lastOpen = -1;
-            for (let i = 0; i < code.length; i++) {
-                if (code[i] === q.char) {
-                    toggle = !toggle;
-                    if (toggle) lastOpen = i;
-                }
-            }
-            if (lastOpen >= 0) {
-                errorPositions.add(lastOpen);
-                mismatches.push({ name: q.name, type: 'unclosed', char: q.char, pos: lastOpen, color: q.color });
-            }
-        }
-    }
-
+    // ── Find first error position ──
     let firstError = code.length;
     for (const pos of errorPositions) {
         if (pos < firstError) firstError = pos;
     }
 
-    const charColor = {};
-    for (const p of pairs) { charColor[p.open] = p.color; charColor[p.close] = p.color; }
-    for (const q of quotes) { charColor[q.char] = q.color; }
+    // ── Build char→color for errors ──
+    const charColor = { ...pairColor, ...quoteColor };
 
+    // ── Build highlighted HTML ──
     let inner = '';
     for (let i = 0; i < code.length; i++) {
         const ch = code[i];
@@ -202,10 +252,4 @@ function escHtml(str) {
         }
     }
     return out;
-}
-
-function countChar(str, ch) {
-    let n = 0;
-    for (let i = 0; i < str.length; i++) if (str[i] === ch) n++;
-    return n;
 }

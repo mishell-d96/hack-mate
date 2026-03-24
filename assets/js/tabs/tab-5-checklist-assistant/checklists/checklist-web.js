@@ -342,7 +342,7 @@ http://{{RHOST}}/wp-content/plugins/shell/shell.php?cmd=id`,
         ]
     },
     {
-        chapter: "3. Git checks",
+        chapter: "2. Git checks",
         checks: [
             {
                 title: ".git directory checks",

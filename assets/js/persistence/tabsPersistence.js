@@ -479,6 +479,14 @@ const tabsSorted = {
                         "assets/icons/navbar/tab-6-useful-commands/AD-techniques.png"
                 }
             ,
+            "#useful-commands-cloud-techniques-content":
+                {
+                    "name":
+                        "Cloud Techniques",
+                    "img_path":
+                        "assets/icons/navbar/tab-6-useful-commands/cloud-techniques.png"
+                }
+            ,
 
             "#useful-commands-web-techniques-content":
                 {

@@ -520,7 +520,7 @@
                                         <button class="btn w-100 btn-outline-custom"
                                                 id="general-tooling-syntax-checker-button"
                                                 data-bs-toggle="tooltip" data-bs-placement="top"
-                                                data-bs-title="This options checks if all tags, brackets, parentheses... are properly closed.">
+                                                data-bs-title="This options checks if all tags, brackets, parentheses etc. are properly closed. Grey-text = correct syntax, flickering effect = breakpoint in code.">
                                             Breakpoint checker
                                         </button>
                                     </div>
@@ -2019,6 +2019,18 @@
                                      height="25px;">
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" id="useful-commands-cloud-techniques-tab"
+                               data-bs-toggle="tab"
+                               href="#useful-commands-cloud-techniques-content" role="tab">
+                                <img data-bs-toggle="tooltip" data-bs-placement="right"
+                                     title="Cloud pentesting techniques"
+                                     src="assets/icons/navbar/tab-6-useful-commands/cloud-techniques.png" width="25px"
+                                     height="25px;">
+                            </a>
+                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link text-dark" id="useful-commands-wireless-techniques-tab"
                                data-bs-toggle="tab"
@@ -2136,6 +2148,21 @@
                             </div>
                         </div>
                         <!-- adds techniques end -->
+
+                        <!-- cloud techniques start -->
+                        <div class="tab-pane fade container-useful-commands"
+                             id="useful-commands-cloud-techniques-content" role="tabpanel">
+                            <div>
+                                <div class="mt-2 mb-2">
+                                    <h4> Cloud pentesting techniques </h4>
+                                </div>
+                                <div style="max-height: 400px; overflow-y: scroll"
+                                     id="list-useful-cloud-techniques">
+
+                                </div>
+                            </div>
+                        </div>
+                        <!-- cloud techniques end -->
 
                         <!-- wireless techniques start -->
                         <div class="tab-pane fade container-useful-commands"
@@ -2683,6 +2710,7 @@
 <script src="assets/js/tabs/tab-6-useful-commands/commands/pentest-tools.js"></script>
 <script src="assets/js/tabs/tab-6-useful-commands/commands/web-techniques.js"></script>
 <script src="assets/js/tabs/tab-6-useful-commands/commands/ad-techniques.js"></script>
+<script src="assets/js/tabs/tab-6-useful-commands/commands/cloud-techniques.js"></script>
 <script src="assets/js/tabs/tab-6-useful-commands/commands/wireless-techniques.js"></script>
 <script src="assets/js/tabs/tab-7-resources/tab-7-resources.js"></script>
 <script src="assets/js/tabs/tab-7-resources/resources.js"></script>
