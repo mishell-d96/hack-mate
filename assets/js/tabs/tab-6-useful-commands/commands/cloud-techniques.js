@@ -6,7 +6,7 @@ usefullCommandList["cloud_techniques"] = [
                 title: "Interacting with AWS bucket # aws cli",
                 explanation: "Use 'aws cli' to interact with AWS buckets",
                 language: bash,
-                command: "aws bucket interaction",
+                command: "aws cli # bucket interaction",
                 command_variation: `##### REQUIREMENTS:
 # An AWS bucket is approachble
 # AWS CLI installed and is configured with credentials
