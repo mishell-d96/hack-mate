@@ -11,7 +11,7 @@ function initShellAssistantContent() {
         "shell-assistant-reverse-shell-code-element",
         reverseShells,
         "reverse_shell",
-        "Select language/ tool",
+        "Select option",
         "Select shell"
     );
 
@@ -22,7 +22,7 @@ function initShellAssistantContent() {
         "shell-assistant-bs-code-element",
         bindShells,
         "bind_shell",
-        "Select language/ tool",
+        "Select option",
         "Select shell"
     );
 
@@ -34,7 +34,7 @@ function initShellAssistantContent() {
         transferMethods,
         "transfer_files",
         "Select platform",
-        "Select method",
+        "Select option",
         "shell-assistant-tm-filepath",
         "shell-assistant-tm-filename"
     );
