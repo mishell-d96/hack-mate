@@ -45,7 +45,13 @@ class EncoderDecoder {
         return atob(str);
     }
 
-    static encodeURI(str) {
+    static encodeURI(str, encode_all = false) {
+        if (encode_all) {
+            return str.split('').map(char => {
+                const code = char.charCodeAt(0);
+                return `%${code.toString(16).toUpperCase()}`;
+            }).join('');
+        }
         return encodeURIComponent(str);
     }
 

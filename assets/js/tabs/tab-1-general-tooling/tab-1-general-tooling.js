@@ -219,6 +219,8 @@ function decideEncodingOrDecoding(technique, text) {
             return EncoderDecoder.decodeBase64(text, true);
         case "uri-e":
             return EncoderDecoder.encodeURI(text);
+        case "uri-e-all":
+            return EncoderDecoder.encodeURI(text, true);
         case "uri-d":
             return EncoderDecoder.decodeURI(text);
         case "decimal-e":
