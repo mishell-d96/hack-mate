@@ -47,10 +47,9 @@ class EncoderDecoder {
 
     static encodeURI(str, encode_all = false) {
         if (encode_all) {
-            return str.split('').map(char => {
-                const code = char.charCodeAt(0);
-                return `%${code.toString(16).toUpperCase()}`;
-            }).join('');
+            return Array.from(new TextEncoder().encode(str))
+                .map(b => '%' + b.toString(16).toUpperCase().padStart(2, '0'))
+                .join('');
         }
         return encodeURIComponent(str);
     }
