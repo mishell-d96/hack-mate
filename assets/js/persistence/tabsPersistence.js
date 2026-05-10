@@ -10,12 +10,6 @@ function initTabPersistence() {
     const LAYER_2_TAB = "layer_2_tab"
     const LAYER_3_TAB = "layer_3_tab"
 
-    const mainTab = localStorage.getItem(LAYER_1_TAB) === null ? "#tab1" : localStorage.getItem(LAYER_1_TAB);
-
-    if (mainTab) {
-        activateTab(mainTab);
-    }
-
     // Add event listener to all main nav links
     const navLinks = document.querySelectorAll('.nav-link');
 
@@ -33,8 +27,8 @@ function initTabPersistence() {
                     // layer 1
                     if (tabsByLayer[key].includes(targetHref) && key === "layer_1") {
                         localStorage.setItem(LAYER_1_TAB, targetHref);
-                        localStorage.setItem(LAYER_2_TAB, null);
-                        localStorage.setItem(LAYER_3_TAB, null);
+                        localStorage.removeItem(LAYER_2_TAB);
+                        localStorage.removeItem(LAYER_3_TAB);
 
                         removeActiveClassFromTabs(tabsByLayer["layer_1"]);
                         removeActiveClassFromTabs(tabsByLayer["layer_2"]);
@@ -46,7 +40,7 @@ function initTabPersistence() {
                     // layer 2
                     else if (tabsByLayer[key].includes(targetHref) && key === "layer_2") {
                         localStorage.setItem(LAYER_2_TAB, targetHref);
-                        localStorage.setItem(LAYER_3_TAB, null);
+                        localStorage.removeItem(LAYER_3_TAB);
 
                         removeActiveClassFromTabs(tabsByLayer["layer_2"]);
                         removeActiveClassFromTabs(tabsByLayer["layer_3"]);
@@ -67,19 +61,19 @@ function initTabPersistence() {
         });
     });
 
-    // set the layer 1 tab if possible
-    if (localStorage.getItem(LAYER_1_TAB) !== null && tabsByLayer["layer_1"].includes(localStorage.getItem(LAYER_1_TAB))) {
-        activateTab(localStorage.getItem(LAYER_1_TAB));
+    // Activate stored tabs (validated against current tab map). Falls back to "#tab1"
+    // for layer 1 when no valid stored value exists.
+    const stored1 = localStorage.getItem(LAYER_1_TAB);
+    activateTab(tabsByLayer["layer_1"].includes(stored1) ? stored1 : "#tab1");
+
+    const stored2 = localStorage.getItem(LAYER_2_TAB);
+    if (tabsByLayer["layer_2"].includes(stored2)) {
+        activateTab(stored2);
     }
 
-    // set the layer 2 tab if possible
-    if (localStorage.getItem(LAYER_2_TAB) !== null && tabsByLayer["layer_2"].includes(localStorage.getItem(LAYER_2_TAB))) {
-        activateTab(localStorage.getItem(LAYER_2_TAB));
-    }
-
-    // set the layer 3 tab if possible
-    if (localStorage.getItem(LAYER_3_TAB) !== null && tabsByLayer["layer_3"].includes(localStorage.getItem(LAYER_3_TAB))) {
-        activateTab(localStorage.getItem(LAYER_3_TAB));
+    const stored3 = localStorage.getItem(LAYER_3_TAB);
+    if (tabsByLayer["layer_3"].includes(stored3)) {
+        activateTab(stored3);
     }
 }
 

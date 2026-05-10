@@ -30,40 +30,80 @@ logAllChanges();
 /**
  * interceptPostMessages()
  *
- * intercept all POST messages that can be retrieved from the current URL the user is on
+ * Capture postMessages on the current page.
  *
+ * Received messages are caught directly by a content-script 'message' listener.
+ * Sent messages require a wrapper in the page's main world — content scripts
+ * run in an isolated world, so reassigning window.postMessage here would only
+ * affect content-script code, not the page. We inject a small script element
+ * that hooks postMessage in page context and forwards a sanitized record back
+ * via a CustomEvent. If the page CSP forbids inline scripts, sent-message
+ * interception silently degrades; received-message capture still works.
  */
 (function interceptPostMessages() {
-    const originalPostMessage = window.postMessage;
     console.log('[*][CM] Postmessage monitor initialized');
 
     // Array to store postMessage events
     const postMessageEvents = [];
 
-    window.postMessage = function (message, targetOrigin, transfer) {
-        const sanitizedMessage = sanitizeMessage(message);
-        const eventDetails = {
-            message: sanitizedMessage,
-            targetOrigin: targetOrigin,
-            transfer: transfer,
-            path: location.pathname,
-            timestamp: new Date().toISOString()
-        };
-        postMessageEvents.push(eventDetails);
+    // Inject the page-context hook for outgoing postMessage calls.
+    try {
+        const pageHook = document.createElement('script');
+        pageHook.textContent = `
+            (function () {
+                if (window.__hmPostMessageHooked) return;
+                window.__hmPostMessageHooked = true;
+                const origPostMessage = window.postMessage;
+                window.postMessage = function (message, targetOrigin, transfer) {
+                    try {
+                        let safeMessage;
+                        try {
+                            safeMessage = (typeof message === 'object' && message !== null)
+                                ? JSON.parse(JSON.stringify(message))
+                                : message;
+                        } catch (_) {
+                            safeMessage = String(message);
+                        }
+                        document.dispatchEvent(new CustomEvent('hm-postmessage-sent', {
+                            detail: JSON.stringify({
+                                message: safeMessage,
+                                targetOrigin: String(targetOrigin == null ? '' : targetOrigin),
+                                path: location.pathname,
+                                timestamp: new Date().toISOString()
+                            })
+                        }));
+                    } catch (_) { /* ignore — never break the page's postMessage */ }
+                    return origPostMessage.apply(this, arguments);
+                };
+            })();
+        `;
+        (document.head || document.documentElement).appendChild(pageHook);
+        pageHook.remove();
+    } catch (_) {
+        // Page CSP blocked inline script; sent-message interception unavailable.
+    }
 
-        // Call the original postMessage function
-        return originalPostMessage.apply(this, arguments);
-    };
+    // Capture sent messages forwarded from the page-context hook.
+    document.addEventListener('hm-postmessage-sent', function (e) {
+        try {
+            const data = JSON.parse(e.detail);
+            postMessageEvents.push({
+                message: sanitizeMessage(data.message),
+                targetOrigin: data.targetOrigin,
+                path: data.path,
+                timestamp: data.timestamp
+            });
+        } catch (_) { /* malformed event detail */ }
+    });
 
-    // Intercept received messages
+    // Capture received messages directly (works from the isolated world).
     window.addEventListener("message", function (event) {
         const sanitizedMessage = sanitizeMessage(event.data);
         const timestamp = new Date().toISOString().replace('T', ' ').replace('Z', '');
-        const eventDetails = {
+        postMessageEvents.push({
             message: sanitizedMessage,
             timestamp: timestamp
-        };
-        postMessageEvents.push(eventDetails);
+        });
     });
 
     // Expose function to get all postMessage events as a JSON string

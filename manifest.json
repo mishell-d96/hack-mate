@@ -26,8 +26,6 @@
     "activeTab",
     "storage",
     "webNavigation",
-    "webRequest",
-    "webRequestBlocking",
     "<all_urls>"
   ],
   "content_scripts": [

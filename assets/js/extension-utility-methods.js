@@ -1322,29 +1322,36 @@ function createToast(message, delay = 3000, icon = "success") {
     const toastId = `toast-${Date.now()}`;
     let usedIcon = icon === "success" ? "assets/icons/general/coloured/success-toast-icon.png" : "assets/icons/general/coloured/error-toast-icon.png";
 
-    // Toast HTML structure
-    const toastHTML = `
-    <div id="${toastId}" 
-         class="toast" 
-         role="alert" 
-         aria-live="assertive" 
-         aria-atomic="true" 
-         data-bs-delay="${delay}" 
-         style="border-radius: 4px;">
-        <div class="toast-header background-toast-header w-100">
-            <div style="word-wrap: break-word; overflow-wrap: break-word;">
-                <img src="${usedIcon}" alt="icon" style="width:20px;height:20px; margin-right:8px; vertical-align:middle;">
-                ${message}
-            </div>
-        </div>
-    </div>
-`;
+    // Build the toast via DOM API so any caller-supplied message is treated as text, not HTML.
+    const toastElement = document.createElement('div');
+    toastElement.id = toastId;
+    toastElement.className = 'toast';
+    toastElement.setAttribute('role', 'alert');
+    toastElement.setAttribute('aria-live', 'assertive');
+    toastElement.setAttribute('aria-atomic', 'true');
+    toastElement.setAttribute('data-bs-delay', String(delay));
+    toastElement.style.borderRadius = '4px';
 
-    // Append the toast to the container
-    toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+    const toastHeader = document.createElement('div');
+    toastHeader.className = 'toast-header background-toast-header w-100';
+
+    const messageWrap = document.createElement('div');
+    messageWrap.style.wordWrap = 'break-word';
+    messageWrap.style.overflowWrap = 'break-word';
+
+    const iconImg = document.createElement('img');
+    iconImg.src = usedIcon;
+    iconImg.alt = 'icon';
+    iconImg.style.cssText = 'width:20px;height:20px; margin-right:8px; vertical-align:middle;';
+
+    messageWrap.appendChild(iconImg);
+    messageWrap.appendChild(document.createTextNode(String(message)));
+    toastHeader.appendChild(messageWrap);
+    toastElement.appendChild(toastHeader);
+
+    toastContainer.appendChild(toastElement);
 
     // Initialize the toast
-    const toastElement = document.getElementById(toastId);
     const toast = new bootstrap.Toast(toastElement);
 
     // Show the toast

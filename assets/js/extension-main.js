@@ -1,11 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // highlight all code elements if it is possible (those that do not require an event listener)
-    document.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll("pre code").forEach((block) => {
-            hljs.highlightElement(block);
-            hljs.lineNumbersBlock(block);
-        });
+    // highlight all static code elements (dynamically built CodeElement instances highlight themselves)
+    document.querySelectorAll("pre code").forEach((block) => {
+        hljs.highlightElement(block);
+        hljs.lineNumbersBlock(block);
     });
 
     // initialize the pentest parameters single select elements

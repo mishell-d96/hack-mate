@@ -132,7 +132,7 @@ function saveElementsToLocalStorage() {
     for (const selector in selectors) {
         document.querySelectorAll(selector).forEach(element => {
             if (element.id.length > 0) {
-                value = element[selectors[selector]];
+                const value = element[selectors[selector]];
                 localStorage.setItem(element.id, value);
             }
         });
