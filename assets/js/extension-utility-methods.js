@@ -2,6 +2,7 @@ const noCodeAvailable = "# no code available"
 const noCodeAvailableLanguage = "language-bash"
 
 const bash = "language-bash"
+const markdown = "language-markdown"
 const powershell = "language-powershell"
 
 
