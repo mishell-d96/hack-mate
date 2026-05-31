@@ -53,6 +53,36 @@ aws s3 cp s3://randomfacts/somefile.txt . --endpoint-url http://facts.htb:54321
     {
         chapter: "2. Azure",
         chapter_commands: [
+            {
+                title: "Interact with Azure CLI",
+                explanation: "Use 'Azure CLI' to interact with a remote azure instance",
+                language: powershell,
+                command: "azcli # multiple",
+                command_variation: `##### REQUIREMENTS:
+N/A
+
+##### REFERENCE:
+https://portal.offsec.com/learning-modules/introduction-to-azure-209991
+
+##### DESCRIPTION:
+Interact with a remote cloud instance through the azure CLI
+
+##### START INTERACTION
+# 1. go into powershell from kali & download az cli tools, then connect your account
+pwsh
+Install-Module Az -Scope CurrentUser -Force
+Connect-AzAccount
+
+# 2. multiple commands
+# general information about tenant and the account
+Get-AzContext | Format-List
+
+# resources
+Get-AzResource # if output = none, no resources. use "Format-List" if list to long
+
+
+##### END INTERACTION`
+            },
             // {
             //     title: "'<...>' attack",
             //     explanation: "Use '' to ...",
