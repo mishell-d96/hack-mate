@@ -5,26 +5,19 @@ checklist["web_pentest_general"] = [
             {
                 title: "Understand System Context",
                 description: "Identify the system's purpose, use cases, and functionality.",
-                code: `#####
-# 1. Identify the main purpose of the webapp  
-#####
-
-#####
+                code: `# 1. Identify the main purpose of the webapp  
 # 2. If possible, identify a version of the app or software being used by checking:
 
-# - source code
-# - http headers
-# - through a changelog file 
-# - through a readme.MD file
-# - through public github repositories (cs.github.com)
+- source code
+- http headers
+- through a changelog file 
+- through a readme.MD file
+- through public github repositories (cs.github.com)
 
-# - if a version is found; checkout known vulnerabilities for that version using
-
-# - google
-# - exploit-db
-# - sploitus
-
-#####
+- if a version is found; checkout known vulnerabilities for that version using    
+    - google
+    - exploit-db
+    - sploitus
 
 # 3. Check links, do any of them refer to internal apps or other internal services?
 # 4. Identify the main features and functionalities of the web application
@@ -45,7 +38,7 @@ checklist["web_pentest_general"] = [
                 code_language: bash,
             },
             {
-                title: "Crawl the website for hidden content",
+                title: "Crawl the website",
                 description: "Crawl the webapp for hidden content.",
                 code: `# 1. Utilize katana to crawl the webapp for hidden content
 katana -u http://{{RHOST}} -headless -no-incognito | tee katana_output.txt`,
@@ -104,11 +97,12 @@ Utilize the 'comment extractor' feature within this plugin`,
                 code_language: bash,
             },
             {
-                title: "Test default & software credentials",
+                title: "Default credentials",
                 description: "Check for default credentials on login forms.",
                 code: `# 1. Use common default credentials
 admin:admin
 admin:password
+user:password
 root:admin
 root:password
 root:root
@@ -123,7 +117,7 @@ root:no pass
                 code_language: bash,
             },
             {
-                title: "Check for basic SQL injection",
+                title: "SQL injection checks",
                 description: "input an apostrophe (') in all identified user input endpoints",
                 code: `# input an apostrophe (') in all identified user input endpoints
 # 1. forget-password-forms
@@ -182,7 +176,7 @@ _method=patch&authenticity_token=uSUVZh6NUAqbJaLnpURJ_QO1vMvLDZsrb3HggiJDM67WuCn
                 code_language: bash,
             },
             {
-                title: "Check if webdav is enabled",
+                title: "Webdav checks",
                 description: "Check if webdav is enabled on the target web server.",
                 code: `# 1. check if webdav is enabled
 ##### REFERENCE: https://hackviser.com/tactics/pentesting/services/webdav
@@ -226,8 +220,8 @@ curl -X PROPFIND http://target.com/webdav/ -u admin:admin
 403-bypass.sh -u http://{{RHOST}}/logs --exploit | tee 403_bypass_output.txt
 
 # 3. check the output
-# > filter on status, e.g.: 400, 200, 403, 404
-# > then filter on length, e.g.:
+- filter on status, e.g.: 400, 200, 403, 404
+- then filter on length, e.g.:
 cat 403_bypass_output.txt | grep "404" | cut -d "," -f 2 | cut -d ":" -f 2 | sort
 `,
                 code_language: bash,
@@ -254,15 +248,13 @@ wpscan -e ap,at,cb,dbe,u,m --url {{RHOST}} | tee wpscan_output_all.txt
 # 4. Any valid authors found (OSCP)?
 - Bruteforce author usernames with rockyou
 
-# 5. xmlrpc.php enabled?
-- If so, note it.
+# 5. Interesting files
+- xmlrpc.php enabled?
+- wp-cron.php enabled?
+- wp-json enabled?
 ...
 
-# 6. wp-cron.php enabled?
-- if so, note it
-...
-
-# 7. Directory listing enabled?
+# 6. Directory listing enabled?
 - Check the following directories for any additional plugins
   - /wp-content/
   - /wp-content/plugins/
@@ -273,18 +265,15 @@ wpscan -e ap,at,cb,dbe,u,m --url {{RHOST}} | tee wpscan_output_all.txt
             {
                 title: "Wordpress - uninstalled instance",
                 description: "This check is useful to spawn an MySQL database, e.g. you come across an uninstalled Wordpress instance.",
-                code: `###
-### --- RUN COMMANDS ---
-###
-# docker-compose up
-# docker-compose down
-###
-### --- CREDS ---
-###
-# USERNAME: root
-# PASSWORD: temppassword
-# DATABASE: mysql_tmp
+                code: `# save as 'docker-compose.yml' - use the following command to start/stop
+docker-compose up
+docker-compose down
 
+# CREDS
+# username, password, databasename
+root, temppassword, mysql_tmp
+
+# docker-compose.yml file
 version: '3.8'
 
 services:
@@ -305,7 +294,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s`,
-                code_language: "language-dockerfile",
+                code_language: "language-markdown",
             },
             {
                 title: "Wordpress - malicious plugin",
@@ -337,7 +326,7 @@ zip - r shell.zip shell.php
 
 # 4. access the shell via the URL
 http://{{RHOST}}/wp-content/plugins/shell/shell.php?cmd=id`,
-                code_language: "language-bash",
+                code_language: bash,
             },
         ]
     },

@@ -59,15 +59,18 @@ class CheckList {
         this.#pentestParametersEventListener(vsSelectElement._id)
         this.#checkboxEventListener(vsSelectElement._id);
 
-        // Retrieve the latest check that was selected for the first chapter and set it as the current check
-        if (savedCheck) {
-            this.#getCheckCode(savedCheck);
-            this.#buildCodeElement(this.currentCheckCode);
-        } else {
-            // retrieve the first check if there is no saved check in localstorage yet and set it as the current check
-            this.#getCheckCode(this.firstCheckId);
-            this.#buildCodeElement(this.currentCheckCode);
-        }
+        // Retrieve the latest check that was selected for the first chapter and set it as the current
+        // check, falling back to the first check when there is nothing saved in localstorage yet.
+        // Mirrors the value handed to VirtualSelect as selectedValue in #buildVsSelectElement().
+        const activeCheck = savedCheck || this.firstCheckId;
+
+        this.#getCheckCode(activeCheck);
+        this.#buildCodeElement(this.currentCheckCode);
+
+        // the checkbox is only updated on 'change' afterwards, so its initial state has to be
+        // restored here - otherwise a completed check renders unchecked while the export still
+        // reports it as done.
+        this.#syncCheckboxToSelection(activeCheck);
     }
 
     /**
@@ -148,6 +151,22 @@ class CheckList {
     }
 
     /**
+     * #syncCheckboxToSelection()
+     *
+     * Mirrors the stored 'done' state of the given check onto the chapter checkbox. Uses the same
+     * key format as #checkboxEventListener() and #generateMarkdown().
+     * @param selectedValue the currently selected check (opt-<hash>)
+     */
+    #syncCheckboxToSelection(selectedValue) {
+        const checkbox = document.getElementById(this.chapterCheckboxId);
+        if (!checkbox) {
+            return;
+        }
+
+        checkbox.checked = localStorage.getItem("checkbox-" + Hashing.hashMD5(selectedValue)) === "true";
+    }
+
+    /**
      * #getCheckCode()
      *
      * Retrieves the code for the selected check based on its title.
@@ -212,8 +231,7 @@ class CheckList {
             this.#getCheckCode(selectedValue)
 
             // update the checkbox state based on the localstorage value for the selected check
-            let checkbox = document.getElementById(this.chapterCheckboxId);
-            checkbox.checked = localStorage.getItem("checkbox-" + Hashing.hashMD5(selectedValue)) === "true";
+            this.#syncCheckboxToSelection(selectedValue);
 
             // update the code element with the new code
             this.#buildCodeElement(this.currentCheckCode);

@@ -65,36 +65,6 @@ lscpu`,
                 code_language: bash,
             },
             {
-                title: "Service account strategy",
-                description: "try to find service accounts and their credentials to move laterally or vertically within the system or network",
-                code: `# 1. Search for credentials in (web)app application files
-# Search for various credential-related terms in application files
-grep -rni 'pass\\|password\\|pwd' <APP_ROOT> 2>/dev/null | cut -c1-100 | grep --color=always -iE 'pass|password|pwd'
-grep -rni 'database\\|db_host\\|db_name\\|db_user' <APP_ROOT> 2>/dev/null | cut -c1-100 | grep --color=always -iE 'database|db_host|db_name|db_user'
-grep -rni 'connection\\|connect\\|conn_string' <APP_ROOT> 2>/dev/null | cut -c1-100 | grep --color=always -iE 'connection|connect|conn_string'
-grep -rni 'api_key\\|apikey\\|secret\\|token' <APP_ROOT> 2>/dev/null | cut -c1-100 | grep --color=always -iE 'api_key|apikey|secret|token'
-grep -rni 'username\\|user\\|login' <APP_ROOT> 2>/dev/null | cut -c1-100 | grep --color=always -iE 'username|user|login'
-grep -rni 'credential\\|auth' <APP_ROOT> 2>/dev/null | cut -c1-100 | grep --color=always -iE 'credential|auth'
-
-# environment specific - search for local or application users
-grep -rni '<LOCALUSER>' <APP_ROOT> 2>/dev/null | cut -c1-100 | grep --color=always -iE '<LOCALUSER>'
-
-# Example: Check common config file locations
-cat /var/www/html/config.php 2>/dev/null
-cat /var/www/html/wp-config.php 2>/dev/null
-cat /var/www/html/.env 2>/dev/null
-
-# 2. If database access is available, search for passwords/hashes in database
-mysql -u root -p'{{PASSWORD}}'
-
-# 3. If database location is unknown, use 1 of the following search terms in google to find it (use the application name in place of "openfire"):
-# Example: "Openfire local database location filesystem" or "openfire database location"
-
-# 4. use credentials to move laterally or vertically within the system or network
-`,
-                code_language: bash,
-            },
-            {
                 title: "Process enumeration",
                 description: "",
                 code: `# 1. Check processes running as root
@@ -163,35 +133,21 @@ watch -n 1 "netstat -tulpn | grep LISTEN"`,
             {
                 title: "Search for sensitive filenames, keywords and extensions",
                 description: "Search for sensitive files",
-                code: `# 1. search for sensitive files based on file names and keywords within the files (with directory grouping)
-(find /var /opt /home -type f \\( -iname "*password*" -o -iname "*passwd*" -o -iname "*pwd*" -o -iname "*credential*" -o -iname "*secret*" -o -iname "*database*" -o -iname "*db*" -o -iname "*login*" -o -iname "*config*" -o -iname "*backup*" \\) 2>/dev/null; grep -ril -E 'password|passwd|pwd|credential|secret|database|db|login|config|backup' /var /opt /home 2>/dev/null) | awk '{dir=gensub(/\\/[^\\/]*$/,"","g",$0); count[dir]++; files[dir]=files[dir]"\\n"$0} END{for(d in count){if(count[d]>=5){print d"/ ("count[d]" files found)"}else{print files[d]}}}'
+                code: `# 1. search for credentials, starting from the current directory - print if a .git dir is found
+find ./ -type d -name .git 2>/dev/null -printf '.git directory found in "%h"\\n'; grep -rEniI --color=always --exclude-dir={.git,node_modules,vendor,dist,build,.venv,venv,__pycache__,.idea} --exclude={'*.min.js','*.map','*.lock','*.svg'} '(password|passwd|pwd|passphrase|db_(host|name|user|pass|port)|conn(ection)?(_?string)?|api[_-]?key|access[_-]?key|client[_-]?secret|private[_-]?key|secret|token|bearer|credentials?|auth|username|login)[[:space:]]*[:=]|[a-z][a-z0-9+.-]*://[^/[:space:]]+:[^@[:space:]]+@' ./ 2>/dev/null | cut -c1-200
 
-# 2. search for sensitive files based on file extensions (with directory grouping)
-find / -type f -iname "*.kdbx" 2>/dev/null | grep -vE '/proc|/sys|/dev|/run|/etc' | awk '{dir=gensub(/\\/[^\\/]*$/,"","g",$0); count[dir]++; files[dir]=files[dir]"\\n"$0} END{for(d in count){if(count[d]>=10){print d"/ ("count[d]" files found)"}else{print files[d]}}}'
-find / -type f \\( -iname "*.txt" -o -iname "*.ini" \\) 2>/dev/null | grep -vE '/proc|/sys|/dev|/run|/etc' | awk '{dir=gensub(/\\/[^\\/]*$/,"","g",$0); count[dir]++; files[dir]=files[dir]"\\n"$0} END{for(d in count){if(count[d]>=10){print d"/ ("count[d]" files found)"}else{print files[d]}}}'
-find / -type f \\( -iname "*.txt" -o -iname "*.pdf" -o -iname "*.xls" -o -iname "*.xlsx" -o -iname "*.doc" -o -iname "*.docx" \\) 2>/dev/null | grep -vE '/proc|/sys|/dev|/run|/etc' | awk '{dir=gensub(/\\/[^\\/]*$/,"","g",$0); count[dir]++; files[dir]=files[dir]"\\n"$0} END{for(d in count){if(count[d]>=10){print d"/ ("count[d]" files found)"}else{print files[d]}}}'`,
+# 2. search for sensitive files
+find / \\( -path '/snap' -o -path '/snap/*' -o -path '/usr/bin' -o -path '/usr/bin/*' -o -path '/usr/lib' -o -path '/usr/lib/*' -o -path '/usr/share/ca-certificates' -o -path '/usr/share/ca-certificates/*' -o -path '/etc/ssl' -o -path '/etc/ssl/*' -o -path '/boot' -o -path '/boot/*' \\) -prune -o \\( -type f -o -type l \\) \\( -iname 'id_rsa' -o -iname 'id_dsa' -o -iname 'id_ecdsa' -o -iname 'id_ed25519' -o -iname '*.ppk' -o -iname 'authorized_keys' -o -iname 'known_hosts' -o -iname '*.pem' -o -iname '*.key' -o -iname '*.pfx' -o -iname '*.p12' -o -iname '*.pkcs12' -o -iname '*.jks' -o -iname '*.keystore' -o -iname '*.crt' -o -iname '*.kdbx' -o -iname '*.kdb' -o -iname '*.psafe3' -o -iname '*.agilekeychain' -o -iname '.env' -o -iname '.env.*' -o -iname '*.env' -o -iname 'wp-config.php' -o -iname 'config.php' -o -iname 'settings.py' -o -iname 'local_settings.py' -o -iname 'web.config' -o -iname 'application*.properties' -o -iname 'application*.yml' -o -iname 'secrets*.y*ml' -o -iname 'credentials*.y*ml' -o -iname '.netrc' -o -iname '.pgpass' -o -iname '.my.cnf' -o -iname '.git-credentials' -o -iname '.npmrc' -o -iname '.pypirc' -o -iname '.dockercfg' -o -iname 'config.json' -o -iname 'credentials' -o -iname 'kubeconfig' -o -iname '*.kubeconfig' -o -iname '.boto' -o -iname '*.ovpn' -o -iname '*.rdp' -o -iname '*.tfstate' -o -iname '*.tfstate.backup' -o -iname '*.tfvars' -o -iname 'vault-*' -o -iname '*history' -o -iname '.*_history' -o -iname 'shadow' -o -iname 'passwd' -o -iname '.htpasswd' -o -iname 'htpasswd' -o -iname '*.bak' -o -iname '*.old' -o -iname '*.orig' -o -iname '*.backup' -o -iname '*.sql' -o -iname '*.sqlite' -o -iname '*.sqlite3' -o -iname '*.db' -o -iname '*.dump' \\) -printf '%p\\n' 2>/dev/null
+`,
                 code_language: "bash",
             },
             {
-                title: "User Home Directories",
-                description: "",
-                code: `# 1. Check environment files for credentials
-cat ~/.bashrc
-cat ~/.profile
-cat ~/.bash_history
+                title: "File & Directory Enumeration",
+                description: "Do a thorough enumeration on most common directories and files to see if any directories or uncommon filesystems are present",
+                code: `# 1. Check environment files for credentials & list common directories to see the number of files
+printf '\\033[1m===== Files & Directories =====\\033[0m\\n'; { awk -F: '{print $6; print $6"/Documents"; print $6"/Downloads"; print $6"/Desktop"}' /etc/passwd; echo /opt; echo /var/www/html; } | sort -u | while read -r p; do case "$p" in /|/dev|/proc|/run|/run/*|/bin|/sbin|/usr/bin|/usr/sbin|/var/log|/var/log/*|/var/backups|/var/backups/*|/var/lib|/var/lib/*|/nonexistent*) continue;; esac; [ -d "$p" ]||continue; f=$(find "$p" -type f 2>/dev/null|wc -l); d=$(find "$p" -mindepth 1 -type d 2>/dev/null|wc -l); if [ $((f+d)) -gt 0 ]; then printf '\\033[32m[+] %s files and %s directories found on path: %s\\033[0m\\n' "$f" "$d" "$p"; else printf '\\033[31m[-] %s files and %s directories found on path: %s\\033[0m\\n' "$f" "$d" "$p"; fi; done; printf '\\n\\033[1m===== User File Content =====\\033[0m\\n'; awk -F: '{print $6}' /etc/passwd|sort -u|while read -r h; do case "$h" in /|/dev|/proc|/run|/run/*|/bin|/sbin|/usr/bin|/usr/sbin|/var/log|/var/log/*|/var/backups|/var/backups/*|/var/lib|/var/lib/*|/nonexistent*) continue;; esac; for f in .bashrc .profile .bash_history; do [ -s "$h/$f" ]&&[ -r "$h/$f" ]&&printf '\\033[32m[+] %s lines of content in: %s/%s\\033[0m\\n' "$(wc -l <"$h/$f" 2>/dev/null)" "$h" "$f"; done; done
 
-# 2. Check for content in common directories
-ls -la ~/Documents
-ls -la ~/Downloads
-ls -la ~/Desktop
-ls -la /opt
-ls -la /var/backup
-ls -la /var/log
-ls -la /var/www/html
-ls -la /
-ls -la ~
-
-# 3. Look for uncommon filesystems
+# 2. Look for uncommon filesystems
 df -h | grep -v "tmpfs\\|proc\\|sysfs\\|devtmpfs\\|cgroup"`,
                 code_language: bash,
             },

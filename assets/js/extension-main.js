@@ -1,5 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
 
+    // resolve the persist data state FIRST: when persistence is off this wipes local storage,
+    // and everything below (pentest parameters, checklists, code elements, accordion, modal)
+    // reads local storage while building itself. Deciding this any later means part of the UI
+    // renders from data that is deleted moments afterwards.
+    initPersistDataState();
+
     // highlight all static code elements (dynamically built CodeElement instances highlight themselves)
     document.querySelectorAll("pre code").forEach((block) => {
         hljs.highlightElement(block);
@@ -47,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // manage the state of all accordions
     initAccordionPersistence();
 
-    // init/build the persistDataMonitor
+    // restore the stored element values and start monitoring changes (state was resolved above)
     initPersistDataMonitor();
 
     // add bootstrap tooltip
