@@ -120,6 +120,13 @@ https://whois.domaintools.com/example.com
                 code_language: bash,
             },
             {
+                title: "OSINT - DNSSEC",
+                description: "Check the DNSSEC of a target domain.",
+                code: `# dnssec analyser through verisignlabs.com
+https://dnssec-analyzer.verisignlabs.com/{{RHOST}}`,
+                code_language: bash,
+            },
+            {
                 title: "OSINT - Gather subdomains",
                 description: "Gather subdomains of the target domain.",
                 code: `# More tools can be found at the following link:
