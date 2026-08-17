@@ -72,9 +72,11 @@ function GT_buildCodeHighlighter() {
     const codeHighlightInput = document.getElementById("general-tooling-code-highlighter-input");
     const codeHighlightOutput = document.getElementById("general-tooling-code-highlighter-output-pre");
     const screenshotElement = document.getElementById("general-tooling-code-highlighting-screenshot");
+    const codeHighlightInputCount = document.getElementById("general-tooling-code-highlighter-input-count");
 
     const updateCodeHighlight = () => {
         updateCodeElement(codeHighlightOutput.querySelector("code"), codeHighlightInput.value, codeHighlightSelect);
+        updateCharacterCount(codeHighlightInputCount, codeHighlightInput.value);
     };
 
     codeHighlightInput.addEventListener("input", function () {
@@ -129,6 +131,20 @@ function updateCodeElement(oldCodeElement, codeHighlightInputValue, codeHighligh
         oldCodeElement.textContent = codeHighlightInputValue
         let newCodeElement = buildCodeElement(oldCodeElement, codeHighlightSelectMenu.value)
         oldCodeElement.parentNode.replaceChild(newCodeElement, oldCodeElement)
+    }
+}
+
+/**
+ * updateCharacterCount()
+ *
+ * writes the amount of characters of the given text into the counter element
+ *
+ * @param counterElement element that displays the count
+ * @param text text to count the characters of
+ */
+function updateCharacterCount(counterElement, text) {
+    if (counterElement) {
+        counterElement.innerText = (text || "").length;
     }
 }
 
