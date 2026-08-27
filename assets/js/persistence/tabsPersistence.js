@@ -121,7 +121,7 @@ function removeActiveClassFromTabs(tabIds) {
 function getTabsByLayer() {
     let tabs = {
         "layer_1": [],
-        "layer_2": ["#pentest-parameters-AD-content", "#pentest-parameters-general-content"],
+        "layer_2": ["#pentest-parameters-AD-content", "#pentest-parameters-general-content", "#pentest-parameters-wifi-content"],
         "layer_3": []
     }
 

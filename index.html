@@ -299,7 +299,8 @@
                                 <div class="form-group">
                                     <span>Input</span>
                                     <div class="position-relative d-flex">
-                                        <textarea id="encoding-decoding-input-textarea" class="form-control" rows="6" style="width: 100%; padding-right: 40px;"></textarea>
+                                        <textarea id="encoding-decoding-input-textarea" class="form-control" rows="6"
+                                                  style="width: 100%; padding-right: 40px;"></textarea>
                                         <a href="#">
                                             <img class="copy-icon" src="assets/icons/general/copy.png"
                                                  style="position: absolute; bottom: 5px; right: 5px;" height="25px"
@@ -2356,6 +2357,18 @@
                                         </div>
                                     </a>
                                 </li>
+
+                                <li class="nav-item">
+                                    <a class="btn nav-link" id="pentest-parameters-wifi"
+                                       data-bs-toggle="tab" href="#pentest-parameters-wifi-content" role="tab">
+                                        <div class="d-flex justify-content-between">
+                                            <img data-bs-toggle="tooltip" data-bs-placement="right"
+                                                 title="Wi-Fi specific pentest parameters"
+                                                 src="assets/icons/general/wifi.png"
+                                                 width="25px" height="25px">
+                                        </div>
+                                    </a>
+                                </li>
                             </div>
                             <div class="w-100 h-100 d-flex flex-column-reverse justify-content-center">
                                 <div class="w-100 h-100" id="cm-search-tab-general">
@@ -2505,6 +2518,23 @@
                                                 </select>
                                             </div>
                                         </div>
+                                        <!-- MAC -->
+                                        <div class="col-sm-6">
+                                            <div class="mb-1">
+                                                <label for="pentest-parameters-MAC" class="form-label">MAC address
+                                                    <img class="info-icon" src="assets/icons/general/info.png"
+                                                         width="15px" height="15px"
+                                                         data-bs-toggle="tooltip"
+                                                         data-bs-title="Mac address of the network interface, e.g.: aa:44:fa:13:de:11">
+                                                </label>
+                                                <select id="pentest-parameters-MAC" class="virtual-select-general"
+                                                        data-custom-object="true"
+                                                        name="native-select" placeholder="{{MAC}}"
+                                                        data-search="true"
+                                                        data-allow-new-option="true">
+                                                </select>
+                                            </div>
+                                        </div>
                                     </div>
                                 </fieldset>
 
@@ -2649,6 +2679,92 @@
                                                         class="virtual-select-general"
                                                         data-custom-object="true"
                                                         name="native-select" placeholder="{{CA-NAME}}"
+                                                        data-search="true"
+                                                        data-allow-new-option="true">
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+
+                            <div class="tab-pane fade mt-1 h-100" id="pentest-parameters-wifi-content"
+                                 role="tabpanel">
+
+                                <h6>
+                                    Wi-Fi pentest parameters
+                                </h6>
+
+                                <fieldset>
+                                    <div class="row g-2 align-items-end">
+
+                                        <!-- Wi-Fi SSID -->
+                                        <div class="col-sm-6">
+                                            <div class="mb-1">
+                                                <label for="pentest-parameters-SSID" class="form-label">Wi-Fi SSID
+                                                    <img class="info-icon" src="assets/icons/general/info.png"
+                                                         width="15px" height="15px"
+                                                         data-bs-toggle="tooltip"
+                                                         data-bs-title="Name of the Wi-Fi network, e.g.: Ziggo25051">
+                                                </label>
+                                                <select id="pentest-parameters-SSID"
+                                                        class="virtual-select-general"
+                                                        data-custom-object="true"
+                                                        name="native-select" placeholder="{{SSID}}"
+                                                        data-search="true"
+                                                        data-allow-new-option="true">
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <!-- Wi-Fi BSSID -->
+                                        <div class="col-sm-6">
+                                            <div class="mb-1">
+                                                <label for="pentest-parameters-BSSID" class="form-label">Wi-Fi BSSID
+                                                    <img class="info-icon" src="assets/icons/general/info.png"
+                                                         width="15px" height="15px"
+                                                         data-bs-toggle="tooltip"
+                                                         data-bs-title="Unique identifier for a Wi-Fi AP within a network">
+                                                </label>
+                                                <select id="pentest-parameters-BSSID"
+                                                        class="virtual-select-general"
+                                                        data-custom-object="true"
+                                                        name="native-select" placeholder="{{BSSID}}"
+                                                        data-search="true"
+                                                        data-allow-new-option="true">
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="mb-1">
+                                                <label for="pentest-parameters-WIFI-USERNAME" class="form-label">Wi-Fi
+                                                    username
+                                                    <img class="info-icon" src="assets/icons/general/info.png"
+                                                         width="15px" height="15px"
+                                                         data-bs-toggle="tooltip"
+                                                         data-bs-title="Name of the user that has to connect to the RADIUS server">
+                                                </label>
+                                                <select id="pentest-parameters-WIFI-USERNAME"
+                                                        class="virtual-select-general"
+                                                        data-custom-object="true"
+                                                        name="native-select" placeholder="{{WIFI-USERNAME}}"
+                                                        data-search="true"
+                                                        data-allow-new-option="true">
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="mb-1">
+                                                <label for="pentest-parameters-WIFI-PASSWORD" class="form-label">Wi-Fi
+                                                    password
+                                                    <img class="info-icon" src="assets/icons/general/info.png"
+                                                         width="15px" height="15px"
+                                                         data-bs-toggle="tooltip"
+                                                         data-bs-title="Password of the user that has to connect to the RADIUS server OR WPA2/WPA3 secret">
+                                                </label>
+                                                <select id="pentest-parameters-WIFI-PASSWORD"
+                                                        class="virtual-select-general"
+                                                        data-custom-object="true"
+                                                        name="native-select" placeholder="{{WIFI-PASSWORD}}"
                                                         data-search="true"
                                                         data-allow-new-option="true">
                                                 </select>
