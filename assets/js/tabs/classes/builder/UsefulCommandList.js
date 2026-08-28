@@ -16,7 +16,13 @@ class UsefulCommandList {
         // loop through the UsefulCommandList for the number of chapters
         for (let i = 0; i < this.jsonUsefulCommandList.length; i++) {
             const chapter = this.jsonUsefulCommandList[i].chapter;
-            const hashedChapter = Hashing.hashMD5(JSON.stringify(this.jsonUsefulCommandList[i]));
+            // STABLE per-chapter id, derived from the container and the chapter title and
+            // deliberately NOT from the chapter CONTENT. These ids end up as the accordion item id,
+            // which is what the open-chapter position is stored under - a content hash moved them
+            // on every added command and silently orphaned that position. Hashed rather than
+            // slugged because chapter titles contain spaces and punctuation that are not safe in
+            // an '#id' selector or in data-bs-target.
+            const hashedChapter = Hashing.hashMD5(`${this.containerId}|${chapter}`);
 
             // accordion item is build here
             let UsefulCommandListChapter = this.#buildUsefulCommandListChapter(hashedChapter, chapter, this.jsonUsefulCommandList[i].chapter_commands.length)

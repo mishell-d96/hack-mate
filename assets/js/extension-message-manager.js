@@ -178,8 +178,12 @@ function recieveMessageManager() {
         if (message.hasOwnProperty("obfuscatedCode")) {
             let outputCodeElement = document.getElementById("general-tooling-code-obfuscation-output-code");
 
+            // textContent, not innerText: the innerText setter turns every newline into a <br>, so
+            // reading the element back gave a single run-together line. The element is
+            // white-space: pre-wrap, so it renders identically and now round-trips losslessly -
+            // which is what lets this block be restored from local storage.
             outputCodeElement.value = message.obfuscatedCode;
-            outputCodeElement.innerText = message.obfuscatedCode;
+            outputCodeElement.textContent = message.obfuscatedCode;
 
             saveElementToLocalStorage(outputCodeElement.id, outputCodeElement.value)
         }

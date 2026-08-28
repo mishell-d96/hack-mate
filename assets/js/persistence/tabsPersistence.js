@@ -1,80 +1,81 @@
+// A tab position is stored PER NAV GROUP, not per layer. The three global layer slots could only
+// remember one layer-2 and one layer-3 tab for the whole popup, so opening a different layer-1 tab
+// discarded the position of every other one, and the pentest parameters modal - an independent tab
+// group - fought the normal sub tabs over the same slot.
+const TAB_POSITION_KEY_PREFIX = "tab-position:";
+
+// group name for the layer-1 navigation, which has no parent tab
+const TAB_ROOT_GROUP = "root";
+
+// the pre-rewrite keys, migrated once by migrateLegacyTabPositions()
+const LEGACY_TAB_POSITION_KEYS = ["layer_1_tab", "layer_2_tab", "layer_3_tab"];
+
 /**
  * initTabPersistence()
  *
- * This function is responsible for maintaining the active tab state across pages.
- * Once a tab or subtab has been clicked, it should hold track of where the user is, using local storage, on restart of the plugin
+ * Remembers where the user is in the tab hierarchy, so reopening the popup - which rebuilds the
+ * whole document - puts them back. Each nav group keeps its own position.
  */
 function initTabPersistence() {
-    // activate the first tab by default, if it isn't already set in local storage
-    const LAYER_1_TAB = "layer_1_tab"
-    const LAYER_2_TAB = "layer_2_tab"
-    const LAYER_3_TAB = "layer_3_tab"
+    migrateLegacyTabPositions();
 
-    // Add event listener to all main nav links
-    const navLinks = document.querySelectorAll('.nav-link');
+    // One delegated listener instead of one per nav-link. Bootstrap fires shown.bs.tab on the <a>
+    // AFTER it has switched the pane, so this handler never decides *whether* a tab may open - it
+    // only records where the user ended up. A nav-link that is missing from the tab map therefore
+    // still works normally instead of silently failing to switch.
+    document.addEventListener("shown.bs.tab", handleTabShown);
 
-    navLinks.forEach(navLink => {
-        navLink.addEventListener('click', function (event) {
-            event.preventDefault();
+    restoreTabPositions();
+    reportUnregisteredTabs();
+}
 
-            // Save the active main tab to local storage
-            const targetHref = event.target.closest('a').getAttribute("href");
-            console.log(targetHref)
+/**
+ * handleTabShown()
+ *
+ * Records the position of the tab bootstrap has just opened, and moves the highlight within that
+ * tab's own nav group.
+ * @param event the shown.bs.tab event
+ */
+function handleTabShown(event) {
+    const tabElement = event.target.closest('a[data-bs-toggle="tab"]');
+    if (!tabElement) {
+        return;
+    }
 
-            if (targetHref) {
-                Object.keys(tabsByLayer).forEach(function (key) {
+    // the highlight is plain dom bookkeeping, so it has to work for every tab, mapped or not
+    highlightTabWithin(tabElement);
 
-                    // layer 1
-                    if (tabsByLayer[key].includes(targetHref) && key === "layer_1") {
-                        localStorage.setItem(LAYER_1_TAB, targetHref);
-                        localStorage.removeItem(LAYER_2_TAB);
-                        localStorage.removeItem(LAYER_3_TAB);
+    const groupName = tabGroupIndex[tabElement.getAttribute("href")];
+    if (!groupName) {
+        // reportUnregisteredTabs() already named it once at startup, do not repeat it per click
+        return;
+    }
 
-                        removeActiveClassFromTabs(tabsByLayer["layer_1"]);
-                        removeActiveClassFromTabs(tabsByLayer["layer_2"]);
-                        removeActiveClassFromTabs(tabsByLayer["layer_3"]);
+    writeToLocalStorage(tabPositionKey(groupName), tabElement.getAttribute("href"));
+}
 
-                        activateTab(targetHref);
-                    }
+/**
+ * restoreTabPositions()
+ *
+ * Reopens the stored tab of every group. Because the groups are independent, returning to a
+ * layer-1 tab now returns to the sub tab that was last used *inside that tab*.
+ */
+function restoreTabPositions() {
+    tabGroupNamesByDepth().forEach(function (groupName) {
+        const group = tabGroups[groupName];
+        const storedTab = localStorage.getItem(tabPositionKey(groupName));
 
-                    // layer 2
-                    else if (tabsByLayer[key].includes(targetHref) && key === "layer_2") {
-                        localStorage.setItem(LAYER_2_TAB, targetHref);
-                        localStorage.removeItem(LAYER_3_TAB);
+        if (group.tabs.includes(storedTab)) {
+            activateTab(storedTab);
+            return;
+        }
 
-                        removeActiveClassFromTabs(tabsByLayer["layer_2"]);
-                        removeActiveClassFromTabs(tabsByLayer["layer_3"]);
-
-                        activateTab(targetHref);
-                    }
-
-                    // layer 3
-                    else if (tabsByLayer[key].includes(targetHref) && key === "layer_3") {
-                        localStorage.setItem(LAYER_3_TAB, targetHref);
-
-                        removeActiveClassFromTabs(tabsByLayer["layer_3"]);
-
-                        activateTab(targetHref);
-                    }
-                });
-            }
-        });
+        // index.html marks a default active pane for every sub group but not for layer 1,
+        // so only the root group needs an explicit fallback
+        if (groupName === TAB_ROOT_GROUP) {
+            activateTab(group.tabs[0]);
+        }
     });
-
-    // Activate stored tabs (validated against current tab map). Falls back to "#tab1"
-    // for layer 1 when no valid stored value exists.
-    const stored1 = localStorage.getItem(LAYER_1_TAB);
-    activateTab(tabsByLayer["layer_1"].includes(stored1) ? stored1 : "#tab1");
-
-    const stored2 = localStorage.getItem(LAYER_2_TAB);
-    if (tabsByLayer["layer_2"].includes(stored2)) {
-        activateTab(stored2);
-    }
-
-    const stored3 = localStorage.getItem(LAYER_3_TAB);
-    if (tabsByLayer["layer_3"].includes(stored3)) {
-        activateTab(stored3);
-    }
 }
 
 /**
@@ -82,70 +83,201 @@ function initTabPersistence() {
  *
  * Activate a tab by tabId
  * @param tabId
+ * @returns {boolean} whether a nav-link for the given tab id exists
  */
 function activateTab(tabId) {
-    let tabElement = document.querySelector(`a[href="${tabId}"]`);
+    const tabElement = document.querySelector(`a[data-bs-toggle="tab"][href="${tabId}"]`);
 
-    if (tabElement) {
-        const tab = new bootstrap.Tab(tabElement);
-        tab.show();
-        tabElement.classList.add('active', 'border-vscode-blue');
+    if (!tabElement) {
+        console.warn(`No nav-link found for tab '${tabId}'`);
+        return false;
     }
+
+    // bootstrap makes Tab.show() a no-op when the element already carries 'active', and index.html
+    // marks a handful of nav-links active by hand - so the highlight is applied here too instead of
+    // relying on the shown.bs.tab handler, which would not fire for those.
+    new bootstrap.Tab(tabElement).show();
+    highlightTabWithin(tabElement);
+    return true;
 }
 
 /**
+ * highlightTabWithin()
  *
- * @type {{layer_3: string[], layer_2: string[], layer_1: string[]}}
+ * Marks a tab as the selected one inside its OWN nav group and clears the highlight from its
+ * siblings. Scoped through the dom, so it needs no knowledge of layers and cannot leak into a
+ * nested nav. 'border-vscode-blue' is ours; bootstrap only manages 'active'.
+ * @param tabElement the nav-link that is now open
  */
+function highlightTabWithin(tabElement) {
+    const navContainer = tabElement.closest(".nav");
+
+    if (navContainer) {
+        navContainer.querySelectorAll(".nav-link").forEach(function (navLink) {
+            // only the tabs that belong to THIS nav group, never one of a nested nav
+            if (navLink.closest(".nav") === navContainer) {
+                navLink.classList.remove("active", "border-vscode-blue");
+            }
+        });
+    }
+
+    tabElement.classList.add("active", "border-vscode-blue");
+}
+
 /**
- * removeActiveClassFromTabs()
+ * migrateLegacyTabPositions()
  *
- * Remove active classes from tabs by tabIds
- * @param tabIds
+ * One-off move from the three global layer slots to the per-group keys, so an update does not throw
+ * the user back to the first tab. The legacy keys are dropped afterwards, so this runs at most once.
  */
-function removeActiveClassFromTabs(tabIds) {
-    tabIds.forEach(tabId => {
-        let tabElement = document.querySelector(`a[href="${tabId}"]`);
-        if (tabElement) {
-            tabElement.classList.remove('active', 'border-vscode-blue');
+function migrateLegacyTabPositions() {
+    LEGACY_TAB_POSITION_KEYS.forEach(function (legacyKey) {
+        const storedTab = localStorage.getItem(legacyKey);
+        localStorage.removeItem(legacyKey);
+
+        const groupName = storedTab ? tabGroupIndex[storedTab] : null;
+        if (!groupName) {
+            return;
+        }
+
+        // never overwrite a position the new scheme has already recorded
+        const key = tabPositionKey(groupName);
+        if (localStorage.getItem(key) === null) {
+            writeToLocalStorage(key, storedTab);
         }
     });
 }
 
 /**
- * getTabsByLayer()
+ * reportUnregisteredTabs()
  *
- * Get all tabs sorted by layer
- * @returns {{layer_3: *[], layer_2: *[], layer_1: *[]}}
+ * Startup guard. The tab maps are the single source of truth for tab positions, so a nav-link that
+ * is missing from them silently loses its position, and a map entry without a nav-link is dead
+ * weight that also breaks the tab search. Both are reported once, by id only.
  */
-function getTabsByLayer() {
-    let tabs = {
-        "layer_1": [],
-        "layer_2": ["#pentest-parameters-AD-content", "#pentest-parameters-general-content", "#pentest-parameters-wifi-content"],
-        "layer_3": []
+function reportUnregisteredTabs() {
+    const tabHrefs = Array.from(document.querySelectorAll('a[data-bs-toggle="tab"][href]'))
+        .map(anchor => anchor.getAttribute("href"));
+
+    const unregistered = tabHrefs.filter(href => !tabGroupIndex[href]);
+    if (unregistered.length) {
+        console.warn("Nav-links missing from the tab map, their position is not remembered:", unregistered);
     }
 
-    Object.keys(tabsSorted).forEach(function (key) {
-            // layer 1
-            tabs["layer_1"].push(key);
+    const dangling = Object.keys(tabGroupIndex).filter(href => !tabHrefs.includes(href));
+    if (dangling.length) {
+        console.warn("Tab map entries without a nav-link:", dangling);
+    }
+}
 
-            // layer 2
-            Object.keys(tabsSorted[key]).forEach(function (subkey) {
-                if (subkey.startsWith("#")) {
-                    tabs["layer_2"].push(subkey);
+/**
+ * tabGroupName()
+ *
+ * The name a set of sibling tabs is stored under: the href of their parent tab or container without
+ * the leading '#', or TAB_ROOT_GROUP for the layer-1 navigation.
+ * @param parentHref href of the parent tab, or null for the layer-1 navigation
+ * @returns {string}
+ */
+function tabGroupName(parentHref) {
+    return parentHref ? parentHref.substring(1) : TAB_ROOT_GROUP;
+}
 
-                    // layer 3
-                    Object.keys(tabsSorted[key][subkey]).forEach(function (subsubkey) {
-                        if (subsubkey.startsWith("#")) {
-                            tabs["layer_3"].push(subsubkey);
-                        }
-                    });
-                }
-            });
-        }
-    );
+/**
+ * tabPositionKey()
+ *
+ * @param groupName the nav group
+ * @returns {string} the local storage key holding that group's position
+ */
+function tabPositionKey(groupName) {
+    return TAB_POSITION_KEY_PREFIX + groupName;
+}
 
-    return tabs;
+/**
+ * getTabGroups()
+ *
+ * Derives one group per nav container from the tab maps, so the maps stay the single source of
+ * truth and nothing has to be hand-maintained per layer.
+ * @returns {Object<string, {parent: string|null, tabs: string[]}>}
+ */
+function getTabGroups() {
+    const groups = {};
+
+    function collect(node, parentHref) {
+        const groupName = tabGroupName(parentHref);
+
+        Object.keys(node).forEach(function (href) {
+            // skip the "name"/"img_path" metadata that sits next to the child tabs
+            if (!href.startsWith("#")) {
+                return;
+            }
+
+            if (!groups[groupName]) {
+                groups[groupName] = {parent: parentHref, tabs: []};
+            }
+
+            groups[groupName].tabs.push(href);
+            collect(node[href], href);
+        });
+    }
+
+    // the top level of tabsSorted IS the layer-1 navigation
+    collect(tabsSorted, null);
+
+    // the top level of tabsDetached is a container rather than a clickable tab, so each of its
+    // entries opens its own group
+    Object.keys(tabsDetached).forEach(function (containerHref) {
+        collect(tabsDetached[containerHref], containerHref);
+    });
+
+    return groups;
+}
+
+/**
+ * getTabGroupIndex()
+ *
+ * tab href -> group name, so a tab that was opened resolves to its one slot directly.
+ * @returns {Object<string, string>}
+ */
+function getTabGroupIndex() {
+    const index = {};
+
+    Object.keys(tabGroups).forEach(function (groupName) {
+        tabGroups[groupName].tabs.forEach(function (href) {
+            index[href] = groupName;
+        });
+    });
+
+    return index;
+}
+
+/**
+ * tabGroupDepth()
+ *
+ * How deeply a group is nested, used to restore a parent group before the groups inside it.
+ * @param groupName the nav group
+ * @returns {number}
+ */
+function tabGroupDepth(groupName) {
+    let depth = 0;
+    let parentHref = tabGroups[groupName].parent;
+
+    while (parentHref && tabGroupIndex[parentHref]) {
+        depth += 1;
+        parentHref = tabGroups[tabGroupIndex[parentHref]].parent;
+    }
+
+    return depth;
+}
+
+/**
+ * tabGroupNamesByDepth()
+ *
+ * @returns {string[]} every group name, parents before the groups nested inside them
+ */
+function tabGroupNamesByDepth() {
+    return Object.keys(tabGroups).sort(function (a, b) {
+        return tabGroupDepth(a) - tabGroupDepth(b);
+    });
 }
 
 /**
@@ -219,6 +351,12 @@ function lookupTabById(selectedTab) {
     // lookup the tab structure based on the layer
     Object.keys(tabsSorted).forEach(function (key) {
         Object.keys(tabsSorted[key]).forEach(function (subkey) {
+            // "name" and "img_path" sit next to the child tabs; without this guard the loop below
+            // iterated the character indices of those strings
+            if (!subkey.startsWith("#")) {
+                return;
+            }
+
             if (subkey === selectedTab) {
                 selectedTabStructure.layer_1 = key
                 selectedTabStructure.layer_2 = subkey
@@ -524,7 +662,7 @@ const tabsSorted = {
         {
             "name": "Resources",
             // subtabs
-            "#resources-tab":
+            "#resources-table-overview-content-1":
                 {
                     "name": "Resources Overview",
                     "img_path": "assets/icons/navbar/tab-7-resources/tab-7-resources.png"
@@ -533,4 +671,25 @@ const tabsSorted = {
         }
     ,
 }
-const tabsByLayer = getTabsByLayer();
+// Tab groups that live outside the main navigation. Same nesting shape as tabsSorted, but the top
+// level is the *container* rather than a clickable tab. Kept separate from tabsSorted because
+// getTabsVsSorted() turns that map into the tab search options, and these panes are not navigable
+// from there - they only exist while their modal is open.
+const tabsDetached = {
+    "#pentest-parameters-modal": {
+        "name": "Pentest parameters",
+
+        "#pentest-parameters-general-content": {
+            "name": "General parameters"
+        },
+        "#pentest-parameters-AD-content": {
+            "name": "Active Directory parameters"
+        },
+        "#pentest-parameters-wifi-content": {
+            "name": "Wi-Fi parameters"
+        }
+    }
+};
+
+const tabGroups = getTabGroups();
+const tabGroupIndex = getTabGroupIndex();

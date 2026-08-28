@@ -974,23 +974,14 @@ function initVirtualSelectTabSearch() {
         let selectedValue = this.value;
 
         // lookup the corresponding tab structure
-        let tabstructure = lookupTabById(selectedValue)
+        const tabStructure = lookupTabById(selectedValue)
 
-        // open the bootstrap modal 1-by-1
-        if (tabstructure["layer_1"] !== "") {
-            let buttonL1 = document.querySelector("a[data-bs-toggle='tab'][href='#" + tabstructure["layer_1"].substring(1) + "']")
-            dispatchClickEvent(buttonL1);
-
-            if (tabstructure["layer_2"] !== "") {
-                let buttonL2 = document.querySelector("a[data-bs-toggle='tab'][href='#" + tabstructure["layer_2"].substring(1) + "']")
-                dispatchClickEvent(buttonL2);
-
-                if (tabstructure["layer_3"] !== "") {
-                    let buttonL3 = document.querySelector("a[data-bs-toggle='tab'][href='#" + tabstructure["layer_3"].substring(1) + "']")
-                    dispatchClickEvent(buttonL3);
-                }
-            }
-        }
+        // Open the tabs from the outside in. activateTab() reports a missing nav-link instead of
+        // throwing - the previous synthetic click chain called dispatchClickEvent(null) whenever an
+        // entry in the tab map had no matching nav-link - and shown.bs.tab records the position.
+        [tabStructure["layer_1"], tabStructure["layer_2"], tabStructure["layer_3"]]
+            .filter(Boolean)
+            .forEach(activateTab);
     })
 
 }

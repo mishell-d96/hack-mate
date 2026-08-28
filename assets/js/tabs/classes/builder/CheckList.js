@@ -1,11 +1,34 @@
+// storage ids handed out so far, so a copy-pasted containerId is reported instead of silently
+// sharing another checklist's stored state
+const checkListIdsInUse = new Set();
+
 class CheckList {
     constructor(jsonChecklist, containerId, exportId, title = "") {
+        if (!containerId) {
+            throw new Error("CheckList requires a containerId: it is the stable storage id");
+        }
+
         this.jsonChecklist = jsonChecklist;
         this.containerId = containerId;
         this.exportId = exportId;
-        this.checklistHash = Hashing.hashMD5(JSON.stringify(jsonChecklist));
-        this.chapterCheckboxId = "checkbox-" + this.checklistHash;
+        this.title = title;
+
+        // STABLE per-checklist id, derived from the container and deliberately NOT from the
+        // checklist content. A content hash changed with every added check and every fixed typo,
+        // and since these ids are also the local storage keys, that orphaned the stored state on
+        // every content update and dropped the user back to the first check. The per-check 'done'
+        // flag is keyed on the check title instead (#checkboxEventListener), which is why it does
+        // survive a content edit - this mirrors that.
+        this.checklistId = containerId;
+        this.chapterCheckboxId = "checkbox-" + this.checklistId;
+        this.vsSelectId = "vs-" + this.checklistId + "-vs-select";
+        this.codeElementId = this.checklistId + "-code-element";
         this.firstCheckId = ""
+
+        if (checkListIdsInUse.has(this.checklistId)) {
+            console.error(`Duplicate CheckList containerId '${containerId}': two checklists would share stored state`);
+        }
+        checkListIdsInUse.add(this.checklistId);
     }
 
     /**
@@ -80,7 +103,7 @@ class CheckList {
      */
     #buildVsSelectElement() {
         let vsSelectElement = createElement("div", ["mb-1"]);
-        let vsSelectElementId = "vs-" + this.checklistHash + "-vs-select";
+        let vsSelectElementId = this.vsSelectId;
         vsSelectElement.setAttribute("id", vsSelectElementId);
 
         let optGroup = [];
@@ -145,6 +168,16 @@ class CheckList {
 
         checkbox.setAttribute('id', this.chapterCheckboxId);
 
+        // The done state of a check is stored per check (#checkboxEventListener), keyed on the check
+        // title - not per chapter. This element is only a view of that state, which
+        // #syncCheckboxToSelection() restores. Without opting out, the generic element persistence
+        // stored it under this chapter-wide id and then re-applied that selection-agnostic value on
+        // top, so after a reopen every check in the chapter inherited the last-rendered tick.
+        checkbox.setAttribute('data-no-persist', 'true');
+
+        // one-time cleanup of the chapter-wide key earlier versions let the sweep write
+        localStorage.removeItem(this.chapterCheckboxId);
+
         // alter border (Bootstrap uses custom vars, so we override them inline)
         containerCheckbox.appendChild(checkbox);
         return containerCheckbox;
@@ -193,15 +226,15 @@ class CheckList {
      */
     #buildCodeElement(code, replace = true) {
         // Create a new code element with the same properties as the old one
-        let codeElement = new CodeElement(this.checklistHash + "-code-element", this.language, code, true, 5).buildCodeElement(false);
+        let codeElement = new CodeElement(this.codeElementId, this.language, code, true, 5).buildCodeElement(false);
         codeElement.style.cssText = "max-height: 363px; min-height: 363px; overflow-y: scroll; width: 100%; ";
 
         let codeElementContainer = createElement("div", ["mt-1"]);
-        codeElementContainer.setAttribute("id", this.checklistHash + "-code-element-container");
+        codeElementContainer.setAttribute("id", this.codeElementId + "-container");
         codeElementContainer.appendChild(codeElement);
 
         if (replace) {
-            document.getElementById(this.checklistHash + "-code-element-container").remove()
+            document.getElementById(this.codeElementId + "-container").remove()
             document.getElementById(this.containerId).appendChild(codeElementContainer);
         } else {
             return codeElementContainer;
@@ -340,7 +373,7 @@ class CheckList {
         // determine which chapters to include
         let chapters;
         if (chapterOnly) {
-            const vsSelectId = "vs-" + this.checklistHash + "-vs-select";
+            const vsSelectId = this.vsSelectId;
             const selectedValue = document.getElementById(vsSelectId)?.value;
 
             const selectedIndex = this.jsonChecklist.findIndex(chapter =>

