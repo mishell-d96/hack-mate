@@ -178,12 +178,12 @@ function recieveMessageManager() {
         if (message.hasOwnProperty("obfuscatedCode")) {
             let outputCodeElement = document.getElementById("general-tooling-code-obfuscation-output-code");
 
-            // textContent, not innerText: the innerText setter turns every newline into a <br>, so
-            // reading the element back gave a single run-together line. The element is
-            // white-space: pre-wrap, so it renders identically and now round-trips losslessly -
-            // which is what lets this block be restored from local storage.
+            // setHighlightedCode() writes the text AND highlights it. Going through the same
+            // helper as the restore path is what keeps the two consistent: this element used to be
+            // filled with innerText and never highlighted, so freshly obfuscated code rendered as
+            // plain text until the popup was reopened and the restore highlighted it.
             outputCodeElement.value = message.obfuscatedCode;
-            outputCodeElement.textContent = message.obfuscatedCode;
+            setHighlightedCode(outputCodeElement, message.obfuscatedCode);
 
             saveElementToLocalStorage(outputCodeElement.id, outputCodeElement.value)
         }

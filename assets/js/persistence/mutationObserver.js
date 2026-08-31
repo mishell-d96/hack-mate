@@ -87,7 +87,7 @@ const PERSIST_TARGETS = [
         selector: 'code.persist-text',
         property: 'textContent',
         sweep: false,
-        restore: restoreHighlightedCode
+        restore: (element, value) => setHighlightedCode(element, value)
     }
 ];
 
@@ -472,28 +472,6 @@ function restoreTextareaValue(element, savedValue) {
     if (/^\s*[{[]/.test(savedValue) && Formatter.isValidJSON(savedValue)) {
         element.value = Formatter.formatJSON(savedValue);
     }
-}
-
-/**
- * restoreHighlightedCode()
- *
- * Restoring textContent replaces the highlight.js markup with a plain text node and nothing
- * re-highlights after loadElementsFromLocalStorage(), so the restore has to do it itself.
- *
- * Line numbering is deliberately not re-applied: hljs-ln wraps the code in a <table>, and the
- * textContent of that table concatenates the lines without newlines - which is what mangled the
- * stored value in the first place.
- *
- * @param element the <code> element
- * @param savedValue the stored code
- */
-function restoreHighlightedCode(element, savedValue) {
-    element.textContent = savedValue;
-
-    // highlight.js refuses to highlight an element twice unless this marker is cleared
-    delete element.dataset.highlighted;
-    element.classList.remove('hljs');
-    hljs.highlightElement(element);
 }
 
 /**

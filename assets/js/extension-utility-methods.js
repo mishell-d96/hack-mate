@@ -155,6 +155,41 @@ function initTableSortable() {
 }
 
 /**
+ * setHighlightedCode()
+ *
+ * Writes code into an existing <code> element and syntax highlights it in place.
+ *
+ * Every path that fills a persisted code block has to go through this, because there are two of
+ * them - the live update when new output arrives, and the restore when the popup is reopened - and
+ * when only one of them highlighted, the same content rendered as plain text until the next reload.
+ *
+ * The element is highlighted in place rather than rebuilt, so its id and classes survive: both are
+ * what the element persistence keys and matches on.
+ *
+ * Line numbering is deliberately NOT applied. hljs-ln wraps the code in a <table>, and the
+ * textContent of a table concatenates the lines without newlines - which is exactly what mangled
+ * the stored value of these blocks before. Highlighting alone only adds <span> elements, so
+ * textContent still round-trips losslessly.
+ *
+ * @param element the <code> element to fill
+ * @param code the code to write into it
+ */
+function setHighlightedCode(element, code) {
+    if (!element) {
+        return;
+    }
+
+    element.textContent = code;
+
+    // highlight.js refuses to highlight the same element twice unless this marker is cleared, so a
+    // second update would otherwise leave the new text unhighlighted
+    delete element.dataset.highlighted;
+    element.classList.remove('hljs');
+
+    hljs.highlightElement(element);
+}
+
+/**
  * escapeHTML()
  *
  * Escapes special HTML characters in a string to their corresponding HTML entities.
