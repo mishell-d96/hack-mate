@@ -54,8 +54,8 @@ ridenum.py {{RHOST}} 500 50000
 ridenum.py {{RHOST}} 500 5000 Guest ''
 
 # 2. with nxc
-nxc smb 192.168.1.0/24 -u '' -p '' --rid-brute
-nxc smb 192.168.1.0/24 -u 'Guest' -p '' --rid-brute`,
+nxc smb {{RHOST}} -u '' -p '' --rid-brute
+nxc smb {{RHOST}} -u 'Guest' -p '' --rid-brute`,
                 code_language: bash,
             },
             {
@@ -447,7 +447,8 @@ bloodyAD -u {{USERNAME}} -p '{{PASSWORD}}' -d {{DOMAIN}}.{{ROOTDNS}} --host {{HO
 sudo vim /etc/hosts
 
 # 1B. Use ldapdomaindump to collect data from the domain
-ldapdomaindump -u '{{DOMAIN}}'.'{{ROOTDNS}}'\\\\'{{USERNAME}}' -p '{{PASSWORD}}' '{{DOMAIN}}'.'{{ROOTDNS}}'
+ldapdomaindump -u '{{DOMAIN}}'.'{{ROOTDNS}}'\\\\'{{USERNAME}}' -p '{{PASSWORD}}' ldap://{{HOSTNAME}}.{{DOMAIN}}.{{ROOTDNS}}
+ldapdomaindump -u '{{DOMAIN}}'.'{{ROOTDNS}}'\\\\'{{USERNAME}}' -p '{{PASSWORD}}' ldaps://{{HOSTNAME}}.{{DOMAIN}}.{{ROOTDNS}}
 
 # search for these terms in the file "domain_users.json"
 - description

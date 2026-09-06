@@ -46,27 +46,174 @@ function GT_hashing() {
     hashGenInput.addEventListener("input", updateHashGenOutput);
 }
 
+// How long the formatter waits after the last keystroke. Typing is debounced because reindenting
+// between two keystrokes moves the text under the caret while the user is still in the middle of a
+// token; a paste bypasses this and formats straight away.
+const FORMATTER_DEBOUNCE_MS = 350;
+
+// Formatting writes the textarea value and then dispatches an input event, so the persistence layer
+// picks up a change it can otherwise not see. That event would re-enter the input handler, so the
+// formatter marks itself as busy while it runs.
+let formatterIsFormatting = false;
+
+/**
+ * GT_formatter()
+ *
+ * Wires up the code formatter tab. There is no format button: pick a language, paste the code, done.
+ */
 function GT_formatter() {
-    const formatterButton = document.getElementById("general-tooling-input-formatter-button");
     const formatterTextarea = document.getElementById("general-tooling-input-formatter-text");
     const formatterSelect = document.getElementById("general-tooling-code-formatter-options")
 
-    formatterButton.addEventListener("click", () => {
-        formatterTextarea.value = decideFormatterAlgorithm(formatterSelect.value, formatterTextarea.value)
-        dispatchInputEvent(formatterTextarea);
-    });
+    let debounceHandle = null;
+
+    const cancelPending = () => {
+        if (debounceHandle !== null) {
+            clearTimeout(debounceHandle);
+            debounceHandle = null;
+        }
+    };
+
+    const formatNow = () => {
+        cancelPending();
+        formatCodeInPlace(formatterTextarea, formatterSelect.value);
+    };
+
+    const formatDebounced = () => {
+        // the input event this formatter dispatched itself must not start another round
+        if (formatterIsFormatting) {
+            return;
+        }
+
+        cancelPending();
+        debounceHandle = setTimeout(formatNow, FORMATTER_DEBOUNCE_MS);
+    };
+
+    formatterTextarea.addEventListener("input", formatDebounced);
+
+    // A paste is what this tab is for, so it does not wait for the debounce. The paste event fires
+    // before the textarea holds the pasted text, so the formatting is deferred by a tick.
+    formatterTextarea.addEventListener("paste", () => setTimeout(formatNow, 0));
+
+    // picking a different language reformats what is already in the textarea
+    formatterSelect.addEventListener("change", formatNow);
+}
+
+/**
+ * formatCodeInPlace()
+ *
+ * Formats the contents of a textarea, keeping the caret on the same character of the code.
+ *
+ * The text is left untouched when it cannot be formatted. That is the normal case while typing:
+ * Formatter.formatJSON() and Formatter.formatSQL() both throw on input that is not yet valid, and
+ * overwriting the textarea on every keystroke would destroy what the user is working on.
+ *
+ * @param textarea the textarea holding the code
+ * @param algorithm the formatter to use, i.e. the selected language
+ */
+function formatCodeInPlace(textarea, algorithm) {
+    const original = textarea.value;
+
+    if (original.trim() === "") {
+        return;
+    }
+
+    let formatted;
+    try {
+        formatted = decideFormatterAlgorithm(algorithm, original);
+    } catch (error) {
+        // not formattable yet - leave the code exactly as it was typed
+        return;
+    }
+
+    // decideFormatterAlgorithm() returns undefined for a language it does not handle, and assigning
+    // that would replace the code with the string "undefined"
+    if (typeof formatted !== "string" || formatted === original) {
+        return;
+    }
+
+    const selectionStart = countSignificantChars(original, textarea.selectionStart);
+    const selectionEnd = countSignificantChars(original, textarea.selectionEnd);
+    const scrollTop = textarea.scrollTop;
+
+    formatterIsFormatting = true;
+    try {
+        textarea.value = formatted;
+
+        textarea.setSelectionRange(
+            offsetOfSignificantChar(formatted, selectionStart),
+            offsetOfSignificantChar(formatted, selectionEnd)
+        );
+
+        // reindenting changes the height of the content, which would otherwise jump the view
+        textarea.scrollTop = scrollTop;
+
+        dispatchInputEvent(textarea);
+    } finally {
+        formatterIsFormatting = false;
+    }
+}
+
+/**
+ * countSignificantChars()
+ *
+ * Counts the non-whitespace characters before the given offset.
+ *
+ * Formatting only moves whitespace around, so this count is the one thing about a caret position
+ * that survives it - a plain character offset would drift by however much indentation was added
+ * above it.
+ *
+ * @param text the text the offset refers to
+ * @param offset a character offset into that text
+ * @returns {number}
+ */
+function countSignificantChars(text, offset) {
+    let count = 0;
+
+    for (let i = 0; i < offset && i < text.length; i++) {
+        if (!/\s/.test(text[i])) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+/**
+ * offsetOfSignificantChar()
+ *
+ * The inverse of countSignificantChars(): the offset just after the nth non-whitespace character,
+ * which is where the caret belongs in the formatted text.
+ *
+ * @param text the formatted text
+ * @param target how many non-whitespace characters should be before the caret
+ * @returns {number}
+ */
+function offsetOfSignificantChar(text, target) {
+    // nothing significant before the caret means the very start, not the first character - anything
+    // else would drop the caret behind the leading indentation
+    if (target <= 0) {
+        return 0;
+    }
+
+    let count = 0;
+
+    for (let i = 0; i < text.length; i++) {
+        if (!/\s/.test(text[i])) {
+            count++;
+
+            if (count === target) {
+                return i + 1;
+            }
+        }
+    }
+
+    // fewer significant characters than expected: park the caret after the last one rather than
+    // behind the trailing newline a formatter may have added
+    return text.length;
 }
 
 function GT_buildCodeHighlighter() {
-    const formatterButton = document.getElementById("general-tooling-input-formatter-button");
-    const formatterTextarea = document.getElementById("general-tooling-input-formatter-text");
-    const formatterSelect = document.getElementById("general-tooling-code-formatter-options")
-
-    formatterButton.addEventListener("click", () => {
-        formatterTextarea.value = decideFormatterAlgorithm(formatterSelect.value, formatterTextarea.value)
-        dispatchInputEvent(formatterTextarea);
-    });
-
     // Code Highlight
     const codeHighlightSelect = document.getElementById("general-tooling-code-highlighter-options");
     const codeHighlightInput = document.getElementById("general-tooling-code-highlighter-input");

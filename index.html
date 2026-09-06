@@ -462,17 +462,15 @@
                                         <option value="sql"> sql</option>
                                         <option value="sql"> postgresql</option>
                                     </select>
-                                    <div class="d-flex justify-content-between mb-1 mt-1">
-                                        <button class="btn w-100 btn-outline-custom"
-                                                id="general-tooling-input-formatter-button">
-                                            Format
-                                        </button>
-                                    </div>
                                     <!-- start textarea and copybutton-->
-                                    <div class="position-relative d-flex">
+                                    <div class="position-relative d-flex mt-1">
+                            <!-- Height takes over the space the format button used to occupy: the button block was
+                                 46px (4px + 38px + 4px) and the wrapper above gained a 4px margin, so the textarea
+                                 grows from 326px to 368px. rows is kept as the fallback if the height is ever
+                                 dropped - without it a textarea falls back to 2 rows, not to its old size. -->
                             <textarea id="general-tooling-input-formatter-text" class="form-control"
-                                      rows="13"
-                                      style="width: 100%; padding-right: 40px; overflow-y: scroll; overflow-x: scroll;"></textarea>
+                                      rows="15"
+                                      style="width: 100%; height: 368px; padding-right: 40px; overflow-y: scroll; overflow-x: scroll;"></textarea>
                                         <a href="#">
                                             <img class="copy-icon" src="assets/icons/general/copy.png"
                                                  style="position: absolute; bottom: 5px; right: 5px;" height="25px"
