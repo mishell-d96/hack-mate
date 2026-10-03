@@ -23,6 +23,10 @@ resourcesList['generic-resources'] = [
                 "tooltip": "A collection of write-ups and walkthroughs for various Capture The Flag (CTF) challenges and penetration testing exercises."
             },
             {
+                "name": "cve-details",
+                "url": "https://www.cvedetails.com/",
+                "tooltip": "search for vulnerabilities based on CVE's"
+            },            {
                 "name": "exploit-db",
                 "url": "https://www.exploit-db.com/",
                 "tooltip": "A database of exploits and vulnerabilities"

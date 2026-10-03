@@ -287,21 +287,17 @@ curl.exe -d '{"password":"fake","username":"admin"}' -H 'Content-Type: applicati
                 windows_command_language: powershell,
                 linux_basic_command: `rdesktop || xfreerdp3`,
                 windows_basic_command: `mstsc.exe`,
-                linux_variations_command: `# 1. rdesktop - Connect to a remote system (only domain-joined hosts)
-rdesktop '{{RHOST}}'
-rdesktop -u '{{USERNAME}}' -p '{{PASSWORD}}' -d '{{DOMAIN}}'.'{{ROOTDNS}}' '{{RHOST}}'
-
-# 2. xfreerdp3 - Connect to a remote system using RDP (computer does not need to be domain-joined)
+                linux_variations_command: `# 1. xfreerdp3 - Connect to a remote system using RDP (computer does not need to be domain-joined)
 xfreerdp3 /v:'{{RHOST}}' /dynamic-resolution
 xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution,
 
-# domain-joined hosts
-xfreerdp3 /v:'{{RHOST}}' /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /d:'{{DOMAIN}}.{{ROOTDNS}}' /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /d:'{{DOMAIN}}.{{ROOTDNS}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /d:'{{DOMAIN}}.{{ROOTDNS}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution`,
+# mount a specific drive
+xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution
+xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution
+
+# 2. rdesktop - Connect to a remote system (only domain-joined hosts)
+rdesktop '{{RHOST}}'
+rdesktop -u '{{USERNAME}}' -p '{{PASSWORD}}' -d '{{DOMAIN}}'.'{{ROOTDNS}}' '{{RHOST}}'`,
                 windows_variations_command: `# 1. Open the Remote Desktop Connection tool
 mstsc.exe
 

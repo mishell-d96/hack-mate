@@ -1,5 +1,27 @@
 usefullCommandList["wireless_techniques"] = [
     {
+        chapter: "OPN",
+        chapter_commands: [
+            {
+                title: "Capture traffic on a specific 2.4 GHz channel",
+                explanation: "",
+                language: bash,
+                command: "Capture radio signals: channel 6 (2.4 Ghz)",
+                command_variation: `# 1. kill interfering processes
+sudo airmon-ng check kill
+
+# 2. monitor mode (creates e.g. {{NIC}}mon)
+sudo airmon-ng start {{NIC}}
+
+# 3. scan for the target - note SSID (OPN=open), BSSID, confirm CH 6
+sudo airodump-ng --band bg {{NIC}}mon
+
+# 4. tune to channel 6 (2.4 GHz is 20 MHz, no width needed)
+sudo iw dev {{NIC}}mon set channel 6`
+            },
+        ]
+    },
+    {
         chapter: "WPA2",
         chapter_commands: [
             {

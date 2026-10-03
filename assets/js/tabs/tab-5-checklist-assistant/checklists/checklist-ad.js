@@ -17,6 +17,22 @@ arp -a
 
 # in case you need to add a network (change subnet & default gateway)
 ip route add 10.1.0.0/23 via 10.1.3.254 dev {{NIC}}
+
+# or for multiple hosts at once:
+for i in {1..255}; do ip route add 10.10.$i.0/24 via 10.10.19.1 dev eth0 ;done
+
+# delete all roputes
+for i in {1..255}; do ip route del 10.10.$i.0/24 via 10.10.19.1 dev eth0 ;done
+
+# scan one-by-one using nmap
+for i in {1..255}; do
+    out="nmap_10.10.$i.0_out.txt"
+    nmap -sS "10.10.$i.0/24" -oN "$out" -vvv
+    if ! grep -q "Host is up" "$out"; then
+        rm -f "$out"
+    fi
+done
+
 `,
                 code_language: bash,
             },

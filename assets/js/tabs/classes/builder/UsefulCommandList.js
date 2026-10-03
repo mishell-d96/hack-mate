@@ -199,18 +199,34 @@ class UsefulCommandList {
 
         codeElement.querySelector("code").style.cssText = "overflow-x: scroll; overflow-y: scroll;";
 
-        // Build the large code element (if needed)
-        let codeClassLarge = new CodeElement(
-            `large-code-element-${hashedChapter}-${index}`,
-            usefulChapterCommand.language,
-            usefulChapterCommand.command_variation
-        );
-        let codeElementLarge = codeClassLarge.buildCodeElement(false);
-        codeClassLarge.applyCustomEventListener()
+        // A command_list takes priority over command_variation: when one is present the modal shows
+        // a searchable picker with the selected command underneath it, otherwise it keeps showing
+        // the single command_variation block.
+        let commandListOptions = UsefulCommandList.buildCommandListOptions(usefulChapterCommand.command_list);
+        let modalBodyContent = null;
 
-        let codeElementModal = new Modal(`useful-command-modal-${hashedChapter}-${index}`, 'assets/icons/navbar/tab-5-checklist-assistant/general/code.png', 'assets/icons/navbar/tab-5-checklist-assistant/general/code-hover.png', 25, 25, `${usefulChapterCommand.explanation}`, `${usefulChapterCommand.title}`).buildModal(codeElementLarge);
+        if (commandListOptions.length > 0) {
+            modalBodyContent = this.#buildCommandListModalBody(usefulChapterCommand, hashedChapter, index, commandListOptions);
+        } else {
+            // Build the large code element (if needed)
+            let codeClassLarge = new CodeElement(
+                `large-code-element-${hashedChapter}-${index}`,
+                usefulChapterCommand.language,
+                usefulChapterCommand.command_variation
+            );
+            modalBodyContent = codeClassLarge.buildCodeElement(false);
+            codeClassLarge.applyCustomEventListener()
+        }
+
+        let codeElementModal = new Modal(`useful-command-modal-${hashedChapter}-${index}`, 'assets/icons/navbar/tab-5-checklist-assistant/general/code.png', 'assets/icons/navbar/tab-5-checklist-assistant/general/code-hover.png', 25, 25, `${usefulChapterCommand.explanation}`, `${usefulChapterCommand.title}`).buildModal(modalBodyContent);
         codeElementModal.classList.add("me-1")
         codeElementModal.classList.add("mt-1")
+
+        // VirtualSelect.init() needs its element to be in the document and buildModal() is what puts
+        // the modal body there, so the picker can only be wired up once the modal has been built.
+        if (commandListOptions.length > 0) {
+            this.#initCommandListSelect(usefulChapterCommand, hashedChapter, index, commandListOptions);
+        }
 
         // add basic command + modalId to the search array
         this.appendTousefullCommandsSearchList({
@@ -230,6 +246,237 @@ class UsefulCommandList {
 
         // Return the list item element
         return li;
+    }
+
+    // --- COMMAND LIST PICKER --- //
+
+    /**
+     * buildCommandListOptions()
+     *
+     * Turns the command_list of a single useful command into VirtualSelect options.
+     *
+     * The option value is derived from the entry itself and NOT from its position, so a stored
+     * selection survives a command being inserted above it.
+     *
+     * The label is the description, which is all a row shows. The command is handed over as the
+     * ALIAS: virtual-select reads the alias in its search filter only and never renders it, so the
+     * command is searchable without cluttering the dropbox with it.
+     *
+     * @param commandList the command_list of a useful command, may be absent
+     * @returns {Array} the options, empty when there is no usable command_list
+     */
+    static buildCommandListOptions(commandList) {
+        if (!Array.isArray(commandList)) {
+            return [];
+        }
+
+        const options = [];
+        const usedValues = new Set();
+
+        commandList.forEach((commandListEntry, entryIndex) => {
+            if (!commandListEntry || !commandListEntry.command) {
+                return;
+            }
+
+            const command = commandListEntry.command;
+            const description = commandListEntry.description || command;
+
+            // two entries may legitimately hold the same command and description, so the position is
+            // only mixed in when it is actually needed to keep the value unique
+            let value = `command-option-${Hashing.hashMD5(`${description}|${command}`)}`;
+            if (usedValues.has(value)) {
+                value = `${value}-${entryIndex}`;
+            }
+            usedValues.add(value);
+
+            options.push({
+                label: description,
+                value: value,
+                alias: command,
+                // the alias is lowercased by virtual-select, so the command is carried here as well
+                // to have the original back when it is rendered into the code element
+                customData: {
+                    command: command
+                }
+            });
+        });
+
+        return options;
+    }
+
+    /**
+     * commandListSelectId()
+     *
+     * Single source of the picker id, so the builder and the event listeners cannot drift apart.
+     *
+     * @param hashedChapter the hashed chapter the command belongs to
+     * @param index the position of the command within that chapter
+     * @returns {string}
+     */
+    static commandListSelectId(hashedChapter, index) {
+        return `useful-command-select-${hashedChapter}-${index}`;
+    }
+
+    /**
+     * #buildCommandListModalBody()
+     *
+     * Builds the modal body for a command that has a command_list: the picker on top, the selected
+     * command below it.
+     *
+     * @param usefulChapterCommand the useful command being rendered
+     * @param hashedChapter the hashed chapter the command belongs to
+     * @param index the position of the command within that chapter
+     * @param commandListOptions the options built from its command_list
+     * @returns {HTMLElement}
+     */
+    #buildCommandListModalBody(usefulChapterCommand, hashedChapter, index, commandListOptions) {
+        const selectId = UsefulCommandList.commandListSelectId(hashedChapter, index);
+
+        let modalBody = createElement("div", ["d-flex", "flex-column"]);
+        modalBody.style.cssText = "height: 100%;";
+
+        let selectContainer = createElement("div", ["mb-2", "w-100", "border-vscode-blue", "rounded"]);
+        selectContainer.setAttribute("id", selectId);
+
+        // The code element is replaced on every selection, so the sizing lives on this wrapper
+        // instead of on the code element itself - a rebuild would drop it otherwise.
+        let codeElementWrapper = createElement("div", ["flex-grow-1"]);
+        codeElementWrapper.style.cssText = "min-height: 0; overflow: auto;";
+        codeElementWrapper.appendChild(this.#buildCommandListCodeElement(
+            usefulChapterCommand,
+            hashedChapter,
+            index,
+            this.#resolveCommandListSelection(selectId, commandListOptions).customData.command
+        ));
+
+        modalBody.appendChild(selectContainer);
+        modalBody.appendChild(codeElementWrapper);
+
+        return modalBody;
+    }
+
+    /**
+     * #initCommandListSelect()
+     *
+     * Initialises the picker and keeps the code element in sync with it. Must run after the modal
+     * has been appended to the document.
+     *
+     * @param usefulChapterCommand the useful command being rendered
+     * @param hashedChapter the hashed chapter the command belongs to
+     * @param index the position of the command within that chapter
+     * @param commandListOptions the options built from its command_list
+     */
+    #initCommandListSelect(usefulChapterCommand, hashedChapter, index, commandListOptions) {
+        const selectId = UsefulCommandList.commandListSelectId(hashedChapter, index);
+        const selectElement = document.getElementById(selectId);
+
+        if (!selectElement) {
+            return;
+        }
+
+        VirtualSelect.init({
+            ele: `#${selectId}`,
+            options: commandListOptions,
+            search: true,
+            additionalClasses: 'rounded',
+            // no labelRenderer on purpose: the rows render the plain description, and the command
+            // reaches the search through the alias only - virtual-select reads the alias in its
+            // search filter and never writes it into the markup
+            placeholder: `Search through ${commandListOptions.length} commands...`,
+            selectedValue: this.#resolveCommandListSelection(selectId, commandListOptions).value
+        });
+
+        selectElement.addEventListener("change", () => {
+            const selectedOption = this.#findCommandListOption(commandListOptions, selectElement.value);
+
+            this.#renderCommandListCodeElement(usefulChapterCommand, hashedChapter, index, selectedOption.customData.command);
+
+            // the picker owns this key, so it is written here instead of through the generic element
+            // persistence - and only while the user has persistence switched on
+            if (isPersistDataEnabled()) {
+                localStorage.setItem(selectId, selectedOption.value);
+            }
+        });
+
+        // Re-render the selected command whenever the pentest parameters are applied.
+        // CodeElement.applyCustomEventListener() cannot be used for this: it rebuilds the element
+        // from the command it was constructed with, which is not the one currently selected.
+        const applyButton = document.getElementById(pentestParameterUpdateButtonId);
+        if (applyButton) {
+            applyButton.addEventListener("click", () => {
+                dispatchChangeEvent(selectElement);
+            });
+        }
+    }
+
+    /**
+     * #resolveCommandListSelection()
+     *
+     * Resolves which command_list entry the picker starts on: the stored one when it still exists,
+     * the first one otherwise.
+     *
+     * @param selectId the id of the picker
+     * @param commandListOptions the options built from the command_list
+     * @returns {Object} the selected option
+     */
+    #resolveCommandListSelection(selectId, commandListOptions) {
+        const storedValue = isPersistDataEnabled() ? localStorage.getItem(selectId) : null;
+
+        return this.#findCommandListOption(commandListOptions, storedValue);
+    }
+
+    /**
+     * #findCommandListOption()
+     *
+     * Looks an option up by value and falls back to the first one, so a value that no longer exists
+     * - a renamed or removed command_list entry - can never leave the modal without a command.
+     *
+     * @param commandListOptions the options built from the command_list
+     * @param value the value to look up
+     * @returns {Object} the matching option, or the first one
+     */
+    #findCommandListOption(commandListOptions, value) {
+        return commandListOptions.find(option => option.value === value) || commandListOptions[0];
+    }
+
+    /**
+     * #buildCommandListCodeElement()
+     *
+     * Builds the code element that shows the selected command. Reuses the id the plain
+     * command_variation block would have had, so both variations of the modal look identical.
+     *
+     * @param usefulChapterCommand the useful command being rendered
+     * @param hashedChapter the hashed chapter the command belongs to
+     * @param index the position of the command within that chapter
+     * @param command the command to show
+     * @returns {HTMLElement}
+     */
+    #buildCommandListCodeElement(usefulChapterCommand, hashedChapter, index, command) {
+        return new CodeElement(
+            `large-code-element-${hashedChapter}-${index}`,
+            usefulChapterCommand.language,
+            command
+        ).buildCodeElement(false);
+    }
+
+    /**
+     * #renderCommandListCodeElement()
+     *
+     * Replaces the code element in the modal with one holding the given command.
+     *
+     * @param usefulChapterCommand the useful command being rendered
+     * @param hashedChapter the hashed chapter the command belongs to
+     * @param index the position of the command within that chapter
+     * @param command the command to show
+     */
+    #renderCommandListCodeElement(usefulChapterCommand, hashedChapter, index, command) {
+        const codeElementContainer = document.getElementById(`large-code-element-${hashedChapter}-${index}-container`);
+
+        if (!codeElementContainer) {
+            return;
+        }
+
+        codeElementContainer.replaceWith(this.#buildCommandListCodeElement(usefulChapterCommand, hashedChapter, index, command));
     }
 
     // variation 2
