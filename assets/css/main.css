@@ -225,13 +225,19 @@ textarea {
     color: white !important;
 }
 
+/* Firefox paints the popup panel and its border with the document background colour,
+   so bootstrap's white body renders as a white border around the popup */
+html, body {
+    background-color: var(--vscode-dark-2) !important;
+}
+
 .container-custom {
     height: 100vh;
     width: 100vw;
 
     /* set a min height and width */
     min-width: 750px;
-    min-height: 550px;
+    min-height: 700px;
 
     background-color: var(--vscode-dark-2);
     color: white !important;
