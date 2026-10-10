@@ -237,7 +237,7 @@ html, body {
 
     /* set a min height and width */
     min-width: 750px;
-    min-height: 700px;
+    min-height: 550px;
 
     background-color: var(--vscode-dark-2);
     color: white !important;
