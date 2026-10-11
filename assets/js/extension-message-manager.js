@@ -15,7 +15,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Create a new URL object from the tab's URL
         currentTab = new URL(tab.url);
         currentDomain = currentTab.hostname;  // Extract the hostname (domain)
-        browser.runtime.sendMessage({command: "background-ping"});
 
         // Adjust the tab URL display
         document.querySelectorAll(".current-tab-url").forEach(function (element) {
@@ -215,24 +214,6 @@ function recieveMessageManager() {
 
                 dispatchInputEvent(enumToolingToolBoxJsonTextArea)
             }
-        }
-
-        if (message.hasOwnProperty("postMessage")) {
-            renderEventFeed(
-                message.postMessage[currentTab?.href],
-                "postmessage-monitor-table-table-body",
-                "enum-tooling-postmessage-monitor-count",
-                EventFeedConfig.postMessage
-            );
-        }
-
-        if (message.hasOwnProperty("cookieChange")) {
-            renderEventFeed(
-                message.cookieChange[currentDomain],
-                "cookie-monitor-table-table-body",
-                "enum-tooling-cookie-monitor-count",
-                EventFeedConfig.cookie
-            );
         }
 
         // ## TAB 2 'enum tooling' END ## //

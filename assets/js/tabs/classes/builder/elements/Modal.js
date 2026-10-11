@@ -70,17 +70,16 @@ class Modal {
         modalCloseBtn.setAttribute("aria-label", "Close")
 
         // Set fullscreen styles (keeping rounded borders)
+        // the body is zoomed (see --popup-scale in main.css), so convert viewport px to unzoomed px
+        const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1
         modalDialog.style.maxWidth = "none"
         modalDialog.style.margin = "0"
-        modalDialog.style.width = `${window.innerWidth}px`
-        modalDialog.style.height = `${window.innerHeight}px`
+        modalDialog.style.width = `${window.innerWidth / zoom}px`
+        modalDialog.style.height = `${window.innerHeight / zoom}px`
 
-        modalContent.style.width = "100%"
-        modalContent.style.height = "100%"
+        modalContent.style.cssText = "height: 100%; width: 100%;"
         // borderRadius removed - keeps Bootstrap's default rounded corners
-
-        modalBody.style.height = "calc(100% - 60px)" // Adjust based on header height
-        modalBody.style.overflowY = "auto"
+        modalBody.style.cssText = "height: calc(100% - 60px); overflow-y: auto;"
 
         modalBody.appendChild(modalBodyContent)
         modalHeader.appendChild(headerText)

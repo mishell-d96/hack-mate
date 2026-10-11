@@ -40,10 +40,7 @@ class CodeElement {
         this.containerDiv.setAttribute("id", this.idCodeContainer);
 
         this.c.textContent = this.#editedCode()
-
-
         this.c.style.cssText = 'white-space: pre-wrap; min-height: 100%; overflow-y: auto;min-height: 100%;';
-
 
         this.p.appendChild(this.c);
         this.containerDiv.appendChild(this.p)

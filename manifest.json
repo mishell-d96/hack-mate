@@ -23,7 +23,6 @@
   },
   "permissions": [
     "tabs",
-    "cookies",
     "activeTab",
     "storage",
     "webNavigation",
@@ -37,7 +36,6 @@
       "js": [
         "assets/js/content-scripts/content-script.js",
         "assets/js/content-scripts/content-utility-methods.js",
-        "assets/js/content-scripts/monitor-script.js",
         "assets/js/content-scripts/logo_terminal/harlem-shake.js",
         "assets/js/content-scripts/logo_terminal/rewrite.js",
         "assets/js/content-scripts/obfuscation/javascript-obfuscator.js",

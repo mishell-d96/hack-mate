@@ -9,6 +9,15 @@
     --vscode-dark-2: #2d2d30;
     --vscode-dark-3: #252526;
     --vscode-dark-4: #1e1e1e;
+
+    /* Popup sizing: Firefox caps browser_action popups at 800x600.
+       The UI is designed at a 550px height and uniformly scaled up (fonts, icons,
+       fixed heights) via zoom, so --popup-scale must equal popup-height / design-height */
+    --popup-width: 800px;
+    --popup-height: 600px;
+    --popup-design-height: 550px;
+    --popup-scale: 1.090909; /* 600 / 550 */
+    --popup-corner-radius: 21px; /* Firefox's rounded popup panel corners in screen px (tuned on macOS) */
 }
 
 /* Show vertical scrollbar only for pentest parameters */
@@ -127,7 +136,7 @@ code {
     background-color: var(--vscode-dark-4) !important;
 }
 
-textarea, select, #resources-table > thead > tr > th, #resources-table > tbody > tr > td, #terminal-input, #search-postmessage-input, #search-cookie-monitor-input, #search-keyword-input, #useful-commands-search-input, #search-resource-input {
+textarea, select, #resources-table > thead > tr > th, #resources-table > tbody > tr > td, #terminal-input, #search-keyword-input, #useful-commands-search-input, #search-resource-input {
     background-color: var(--vscode-dark-4) !important;
     color: var(--custom-white) !important;
     border: 1px solid var(--vscode-blue) !important;
@@ -140,6 +149,16 @@ textarea, select, #resources-table > thead > tr > th, #resources-table > tbody >
 
 .modal-body {
     background-color: var(--vscode-dark-2) !important;
+}
+
+/* Useful commands modals fill the popup, so their code element's bottom corners sit on the popup's
+   rounded corners and get clipped - curve them concentric with the popup: the popup radius (divided by
+   the zoom to get css px) minus the code element's inset (modal-content border 1px + modal-body p-1 4px) */
+[id^="useful-command-modal-"] .modal-body [id*="large-code-element-"][id$="-container"] {
+    --useful-command-code-radius: calc(var(--popup-corner-radius) / var(--popup-scale) - 5px);
+    border-bottom-left-radius: var(--useful-command-code-radius) !important;
+    border-bottom-right-radius: var(--useful-command-code-radius) !important;
+    overflow: hidden;
 }
 
 .btn-outline-custom {
@@ -231,13 +250,17 @@ html, body {
     background-color: var(--vscode-dark-2) !important;
 }
 
-.container-custom {
-    height: 100vh;
-    width: 100vw;
+/* Scale the whole UI (including modals) to fill the maximum popup size */
+body {
+    zoom: var(--popup-scale);
+}
 
-    /* set a min height and width */
-    min-width: 750px;
-    min-height: 550px;
+.container-custom {
+    /* design size: after zoom this renders as exactly --popup-width x --popup-height */
+    width: calc(var(--popup-width) / var(--popup-scale));
+    height: var(--popup-design-height);
+    min-width: calc(var(--popup-width) / var(--popup-scale));
+    min-height: var(--popup-design-height);
 
     background-color: var(--vscode-dark-2);
     color: white !important;

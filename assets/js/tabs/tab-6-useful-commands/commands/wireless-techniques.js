@@ -17,7 +17,10 @@ sudo airmon-ng start {{NIC}}
 sudo airodump-ng --band bg {{NIC}}mon
 
 # 4. tune to channel 6 (2.4 GHz is 20 MHz, no width needed)
-sudo iw dev {{NIC}}mon set channel 6`
+sudo iw dev {{NIC}}mon set channel 6
+
+# 5. turn on wireshark on the {{NIC}}mon NIC - see the traffic
+...`
             },
         ]
     },

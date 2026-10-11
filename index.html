@@ -54,36 +54,6 @@
             box-shadow: none !important;
             border-radius: 2px !important;
         }
-
-        .ef-initial-loading {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            height: 140px;
-            font-family: consolas, monospace;
-            color: #484f58;
-            font-size: 11px;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-
-        .ef-spinner {
-            width: 18px;
-            height: 18px;
-            border: 2px solid #3e3e42;
-            border-top-color: #007acc;
-            border-radius: 50%;
-            animation: ef-spin 0.7s linear infinite;
-            flex-shrink: 0;
-        }
-
-        @keyframes ef-spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
     </style>
 
 </head>
@@ -627,15 +597,6 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" id="enum-tooling-monitor-nav-item" data-bs-toggle="tab"
-                               href="#enum-tooling-monitor" role="tab">
-                                <img data-bs-toggle="tooltip" data-bs-placement="right" title="Monitor"
-                                     src="assets/icons/navbar/tab-2-enum-tooling/monitor.png" width="25px"
-                                     height="25px">
-                            </a>
-                        </li>
-
                     </ul>
                     <!-- Nested tabs for Enum 2 END -->
 
@@ -854,118 +815,6 @@
                         </div>
                         <!-- tab 4 - google dork END -->
 
-                        <!-- tab 5 - monitor START -->
-                        <div class="tab-pane fade" id="enum-tooling-monitor" role="tabpanel">
-
-                            <!-- tab switcher monitor START -->
-                            <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-3"
-                                id="enum-tooling-monitor-tab"
-                                role="tablist">
-
-                                <li class="nav-item">
-                                    <a class="btn nav-link" id="enum-tooling-postmessage-monitor-nav-item"
-                                       data-bs-toggle="tab" href="#enum-tooling-postmessage-monitor-tab"
-                                       role="tab">
-                                        <div class="d-flex justify-content-between">
-                                            <img data-bs-toggle="tooltip" data-bs-placement="right"
-                                                 title="Postmessage monitor"
-                                                 src="assets/icons/navbar/tab-2-enum-tooling/subtab-5-monitor/postmessage-monitor.png"
-                                                 width="25px" height="25px">
-                                            <div class="ms-1 text-white" style="font-size: 10px;"
-                                                 id="enum-tooling-postmessage-monitor-count">
-                                                0
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="btn nav-link" id="enum-tooling-cookie-monitor-nav-item"
-                                       data-bs-toggle="tab" href="#enum-tooling-cookie-monitor-tab" role="tab">
-                                        <div class="d-flex justify-content-between">
-                                            <img data-bs-toggle="tooltip" data-bs-placement="right"
-                                                 title="Cookie monitor"
-                                                 src="assets/icons/navbar/tab-2-enum-tooling/subtab-5-monitor/cookie-monitor.png"
-                                                 width="25px" height="25px">
-                                            <div class="ms-1 text-white" style="font-size: 10px;"
-                                                 id="enum-tooling-cookie-monitor-count">
-                                                0
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-
-                            </ul>
-                            <!-- tab switcher monitor END -->
-                            <div class="tab-content">
-                                <!-- postmessage monitor start-->
-                                <div class="tab-pane fade show active mt-1"
-                                     id="enum-tooling-postmessage-monitor-tab" style="height: 420px"
-                                     role="tabpanel">
-
-                                    <div class="d-flex justify-content-start">
-                                        <h6 class="mt-1">
-                                            Postmessage monitor&nbsp;
-                                        </h6>
-                                    </div>
-
-                                    <small>
-                                        <span class="current-tab-url"></span>
-                                    </small>
-
-                                    <div class="table-container mt-2" style="max-height: 400px;">
-                                        <div id="postmessage-monitor-table-table-body"
-                                             data-control-update="true"
-                                             class="em-feed">
-
-                                            <div class="ef-initial-loading">
-                                                <div class="ef-spinner"></div>
-                                                <span>Waiting for postmessage events...</span>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- postmessage monitor end-->
-                                <!-- cookie monitor start-->
-                                <div class="tab-pane fade mt-1" id="enum-tooling-cookie-monitor-tab"
-                                     style="height: 420px" role="tabpanel">
-
-                                    <div class="d-flex justify-content-start">
-                                        <h6 class="mt-1">
-                                            Cookie monitor&nbsp;
-                                        </h6>
-                                        <a class="reset-button" href="#">
-                                            <img value="reset-cookies" data-reset-command="background-reset-cookies"
-                                                 data-reset-target="cookie-monitor-table-table-body"
-                                                 data-reset-count-target="enum-tooling-cookie-monitor-count"
-                                                 data-bs-toggle="tooltip" data-bs-placement="right"
-                                                 title="Reset cookies" src="assets/icons/general/reset.png"
-                                                 width="20px" height="20px;">
-                                        </a>
-                                    </div>
-
-                                    <small>
-                                        <span class="current-domain-url"></span>
-                                    </small>
-
-                                    <div class="table-container mt-2" style="max-height: 400px;">
-                                        <div id="cookie-monitor-table-table-body"
-                                             data-control-update="true"
-                                             class="em-feed">
-
-                                            <div class="ef-initial-loading">
-                                                <div class="ef-spinner"></div>
-                                                <span>Waiting for cookie events...</span>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- cookie monitor end -->
-                            </div>
-                        </div>
-                        <!-- tab 5 - monitor END -->
                     </div>
                     <!-- tab content END -->
 

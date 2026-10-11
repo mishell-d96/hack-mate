@@ -56,7 +56,6 @@ The enumeration tooling tab provides various tools to assist with the reconnaiss
 | Toolbox | Highlight forms, inputs, hidden fields; extract comments, URLs, headers    |
 | Iframe Checker | Test whether a target URL can be embedded in an iframe                     |
 | Google Dork Query Builder | Build advanced Google search queries (site:, inurl:, filetype:, etc.)      |
-| Monitor | Capture postMessage events and track cookie changes in real time           |
 
 ### <img src="assets/icons/navbar/tab-2-enum-tooling.png" alt="Enumeration tooling tab" width="15" height="15"/> Impression
 ![impression-enumeration-tooling.gif](readme-resources%2Fimages%2Ftab-2-enumeration-tooling%2Fimpression-enumeration-tooling.gif)

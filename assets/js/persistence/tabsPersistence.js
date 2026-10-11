@@ -422,19 +422,6 @@ const tabsSorted = {
             "name": "Google Dorking",
             "img_path": "assets/icons/navbar/tab-2-enum-tooling/google-dork.png"
         },
-        "#enum-tooling-monitor": {
-            "name": "Website monitoring",
-            "img_path": "assets/icons/navbar/tab-2-enum-tooling/monitoring/monitor.png",
-
-            "#enum-tooling-cookie-monitor-tab": {
-                "name": "Cookie Monitor",
-                "img_path": "assets/icons/navbar/tab-2-enum-tooling/subtab-5-monitor/cookie-monitor.png"
-            },
-            "#enum-tooling-postmessage-monitor-tab": {
-                "name": "PostMessage Monitor",
-                "img_path": "assets/icons/navbar/tab-2-enum-tooling/subtab-5-monitor/postmessage-monitor.png"
-            },
-        },
 
     },
     "#tab3": {

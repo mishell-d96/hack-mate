@@ -47,7 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
         initReplaceHoverApp,
         initTabPersistence,
         initCopyContentByClass,
-        initResetContentByClass,
         initRefreshControl,
         initApplyPentestParameters,
     ]));
