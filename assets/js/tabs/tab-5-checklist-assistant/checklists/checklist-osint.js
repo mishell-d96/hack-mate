@@ -102,6 +102,14 @@ spiderfoot -l 127.0.0.1:4000
         chapter: "2. DNS OSINT",
         checks: [
             {
+                title: "OSINT - reverse ip lookup",
+                description: "Find all sites hosted on a given server",
+                code: `# Find all sites hosted on a given server
+https://viewdns.info/reverseip/?host={{RHOST}}&t=1
+`,
+                code_language: bash,
+            },
+            {
                 title: "OSINT - whois",
                 description: "gather information about the target domain.",
                 code: `# whois query

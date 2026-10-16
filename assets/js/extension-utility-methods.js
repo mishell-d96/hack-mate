@@ -221,33 +221,114 @@ function buildDisabledSelectOption(textContent) {
 
 
 /**
+ * getPopupZoom()
+ *
+ * the body is zoomed to fill the popup (see --popup-scale in main.css), returns that zoom factor
+ * @returns {number}
+ */
+function getPopupZoom() {
+    return parseFloat(getComputedStyle(document.body).zoom) || 1;
+}
+
+/**
+ * cropToTextWithEqualRoom()
+ *
+ * The line height adds empty room above and below the text, so in a capture the text looks further
+ * away from the top/bottom than from the sides. Crops the captured canvas to the pixels of the text
+ * itself and redraws it on the code background, with exactly the same room on every side.
+ *
+ * @param canvas the captured canvas
+ * @param background the background color of the code element (css color)
+ * @param room room in canvas pixels between the border and the text on every side
+ * @param radius corner radius in canvas pixels
+ * @returns {HTMLCanvasElement} the cropped canvas, or the given canvas when it holds no text
+ */
+function cropToTextWithEqualRoom(canvas, background, room, radius) {
+    const {width, height} = canvas;
+    const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+
+    // resolve the css color to rgb by letting a canvas parse it
+    const colorContext = document.createElement("canvas").getContext("2d");
+    colorContext.fillStyle = background;
+    colorContext.fillRect(0, 0, 1, 1);
+    const [bgR, bgG, bgB] = colorContext.getImageData(0, 0, 1, 1).data;
+
+    // a pixel is text when it is opaque and differs from the background (tolerates anti-aliasing)
+    let minX = width, minY = height, maxX = -1, maxY = -1;
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            if (pixels[i + 3] < 128) continue;
+            if (Math.abs(pixels[i] - bgR) + Math.abs(pixels[i + 1] - bgG) + Math.abs(pixels[i + 2] - bgB) < 48) continue;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+        }
+    }
+
+    if (maxX < 0) return canvas;
+
+    const textWidth = maxX - minX + 1;
+    const textHeight = maxY - minY + 1;
+    const cropped = document.createElement("canvas");
+    cropped.width = textWidth + room * 2;
+    cropped.height = textHeight + room * 2;
+
+    const context = cropped.getContext("2d");
+    context.fillStyle = background;
+    context.beginPath();
+    context.roundRect(0, 0, cropped.width, cropped.height, radius);
+    context.fill();
+    context.drawImage(canvas, minX, minY, textWidth, textHeight, room, room, textWidth, textHeight);
+
+    return cropped;
+}
+
+/**
  * captureAndCopyCodeElementToClipboard()
  *
  * screenshot an code element with html2canvas
  */
 function captureAndCopyCodeElementToClipboard(element, language) {
     // Create a deep clone of the original element
+    // keeps the p-2 of buildCodeElement() as room between the code and the edges of the image
     const clone = buildCodeElement(element, language);
-    clone.classList.remove("p-2")
-    clone.classList.add("p-0")
 
     // Apply styles to the clone to ensure all content is visible
-    clone.style.position += 'fixed';
-    clone.style.top += '0';
-    clone.style.left += '0';
-    clone.style.overflow += 'visible'; // Ensure no content is hidden
-    clone.style.zIndex += '-9999'; // Make sure the clone doesn't interfere with the layout
+    clone.style.position = 'fixed';
+    clone.style.top = '0';
+    clone.style.left = '0';
+    clone.style.overflow = 'visible'; // Ensure no content is hidden
+    clone.style.zIndex = '-9999'; // Make sure the clone doesn't interfere with the layout
     clone.style.whiteSpace = 'pre-wrap'; // Preserve whitespace and wrap long lines
+    // html2canvas does not support css zoom: it measures the zoomed size but draws unzoomed, which
+    // cuts the code off - cancel the popup zoom so measuring and drawing agree
+    clone.style.zoom = `${1 / getPopupZoom()}`;
 
     // Append the clone to the body (off-screen)
     document.body.appendChild(clone);
 
+    // the left padding is the room the text gets on every side of the image
+    const scale = window.devicePixelRatio || 1;
+    const cloneStyle = getComputedStyle(clone);
+    const room = Math.round(parseFloat(cloneStyle.paddingLeft) * scale);
+    const radius = parseFloat(cloneStyle.borderTopLeftRadius) * scale;
+    const background = cloneStyle.backgroundColor;
+
     // Use html2canvas to capture the clone
     html2canvas(clone, {
-        height: clone.scrollHeight
+        width: clone.scrollWidth,
+        height: clone.scrollHeight,
+        scale: scale,
+        backgroundColor: null, // transparent instead of white, so the rounded corners have no white edges
+        logging: false,
+        // html2canvas copies the whole popup document before drawing, which freezes the ui - only copy
+        // the clone, its ancestors and the stylesheets
+        ignoreElements: (node) => !(node.contains(clone) || clone.contains(node) || node.closest("head"))
     }).then(function (canvas) {
         // Convert the canvas to a Blob
-        canvas.toBlob(function (blob) {
+        cropToTextWithEqualRoom(canvas, background, room, radius).toBlob(function (blob) {
             // Use the Clipboard API to write the Blob to the clipboard
             navigator.clipboard.write([
                 new ClipboardItem({

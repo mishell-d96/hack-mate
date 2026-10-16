@@ -54,7 +54,11 @@ nxc smb {{RHOST}} --gen-relay-list relay_list.txt
                 title: "Userlist, password policy, domain SID (authenticated)",
                 description: "Retrieve basic information about the Active Directory environment using nxc.",
                 code: `# 1. Create a userlist, retrieve the password policy and retrieve the domain SID
-nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --users-export users.txt --pass-pol --get-sid`,
+nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --users-export users.txt --pass-pol --get-sid
+
+# 2. View the password badpasswd count per user
+nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --users
+`,
                 code_language: bash,
             },
         ]
@@ -224,6 +228,8 @@ rpcclient -U 'guest' -N {{RHOST}}
 ##### Once connected, you can use the following commands (mose useful for AD enumeration)
 # enumdomgroups - Enumerate domain groups
 # enumdomusers - Enumerate domain users
+# querydominfo - Query information about the domain
+
 rpcclient $> enumdomusers
         user:[Administrator] rid:[0x1f4]
         user:[Guest] rid:[0x1f5]

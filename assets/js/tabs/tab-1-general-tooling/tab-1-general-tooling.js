@@ -234,9 +234,13 @@ function GT_buildCodeHighlighter() {
     });
 
     screenshotElement.addEventListener("click", () => {
-        captureAndCopyCodeElementToClipboard(codeHighlightOutput.querySelector("code"), codeHighlightSelect.value);
         screenshotElement.src = "assets/icons/general/screenshot-success.png";
         screenshotElement.closest("a").classList.add("inactive-link");
+
+        // let the icon update paint before the capture occupies the main thread
+        requestAnimationFrame(() => setTimeout(() => {
+            captureAndCopyCodeElementToClipboard(codeHighlightOutput.querySelector("code"), codeHighlightSelect.value);
+        }, 0));
 
         setTimeout(() => {
             screenshotElement.src = "assets/icons/general/screenshot.png";

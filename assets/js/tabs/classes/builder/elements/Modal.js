@@ -71,7 +71,7 @@ class Modal {
 
         // Set fullscreen styles (keeping rounded borders)
         // the body is zoomed (see --popup-scale in main.css), so convert viewport px to unzoomed px
-        const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1
+        const zoom = getPopupZoom()
         modalDialog.style.maxWidth = "none"
         modalDialog.style.margin = "0"
         modalDialog.style.width = `${window.innerWidth / zoom}px`

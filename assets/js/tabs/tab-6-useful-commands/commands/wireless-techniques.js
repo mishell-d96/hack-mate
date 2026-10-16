@@ -6,7 +6,7 @@ usefullCommandList["wireless_techniques"] = [
                 title: "Capture traffic on a specific 2.4 GHz channel",
                 explanation: "",
                 language: bash,
-                command: "Capture radio signals: channel 6 (2.4 Ghz)",
+                command: "Capture all (Wi-Fi) radio signals: channel 6 (2.4 Ghz)",
                 command_variation: `# 1. kill interfering processes
 sudo airmon-ng check kill
 

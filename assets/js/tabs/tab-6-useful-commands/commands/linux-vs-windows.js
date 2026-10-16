@@ -47,6 +47,41 @@ New-NetIPAddress -InterfaceAlias "<interface_name>" -IPAddress <IP_address> -Pre
 `
             },
             {
+                title: "Add a static route",
+                explanation: "Commands to add, view and remove static routes on Linux and Windows.",
+                linux_command_language: bash,
+                windows_command_language: powershell,
+                linux_basic_command: `ip route add`,
+                windows_basic_command: `route add`,
+                linux_variations_command: `# 1. Add a static route
+ip route add <network>/<cidr> via <gateway_ip>
+
+# 2. Add a static route via a specific interface
+ip route add <network>/<cidr> via <gateway_ip> dev <interface>
+
+# 3. Delete a static route
+ip route del <network>/<cidr>
+
+# 4. Show the routing table
+ip route show
+
+# Note: requires root; verify routes don't bypass firewalls or VPNs
+`,
+                windows_variations_command: `# 1. Add a temporary static route
+route add <network> mask <netmask> <gateway_ip>
+
+# 2. Add a persistent static route
+route -p add <network> mask <netmask> <gateway_ip>
+
+# 3. Delete a static route
+route delete <network>
+
+# 4. Show the routing table
+route print
+
+# Note: requires Administrator; verify routes don't bypass firewalls or VPNs`
+            },
+            {
                 title: "Network Connection Monitoring",
                 explanation: "Commands to display network connections, routing tables, and listening ports.",
                 linux_command_language: bash,
@@ -288,12 +323,12 @@ curl.exe -d '{"password":"fake","username":"admin"}' -H 'Content-Type: applicati
                 linux_basic_command: `rdesktop || xfreerdp3`,
                 windows_basic_command: `mstsc.exe`,
                 linux_variations_command: `# 1. xfreerdp3 - Connect to a remote system using RDP (computer does not need to be domain-joined)
-xfreerdp3 /v:'{{RHOST}}' /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /dynamic-resolution
+xfreerdp3 /v:'{{RHOST}}' /dynamic-resolution /cert:ignore +clipboard
+xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /dynamic-resolution /cert:ignore +clipboard
 
 # mount a specific drive
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /drive:rdp,/mnt/tmpdrive +clipboard /dynamic-resolution
+xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /cert:ignore +clipboard /drive:rdp,/mnt/tmpdrive /dynamic-resolution
+xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /cert:ignore +clipboard /drive:rdp,/mnt/tmpdrive /dynamic-resolution
 
 # 2. rdesktop - Connect to a remote system (only domain-joined hosts)
 rdesktop '{{RHOST}}'
