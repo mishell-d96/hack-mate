@@ -1,33 +1,35 @@
 class TextArea {
     constructor(id, rowCount) {
         this.id = id;
-        this.imgSrc = 'assets/icons/general/copy.png';
-        this.rowCount  = rowCount;
-        this.textArea = createElement('textarea', ['form-control']);
+        this.rowCount = rowCount;
     }
 
-    buildTextArea(){
-        let divContainer = createElement('div', ['form-group']);
-        let divL1 = createElement('div', ["position-relative", "d-flex"]);
+    /**
+     * buildTextArea()
+     *
+     * builds a textarea with a copy icon in its bottom-right corner
+     * @returns {HTMLElement}
+     */
+    buildTextArea() {
+        const textArea = createElement('textarea', ['form-control']);
+        textArea.id = this.id;
+        textArea.rows = this.rowCount;
+        textArea.style.cssText = 'width: 100%; padding-right:40px;';
 
-        this.textArea.rows = this.rowCount;
-        this.textArea.style.cssText = 'width: 100%; padding-right:40px;';
-        this.textArea.className = 'form-control';
-        this.textArea.rows = this.rowCount;
-        this.textArea.id = this.id;
+        const wrapper = createElement('div', ["position-relative", "d-flex"]);
+        wrapper.appendChild(textArea);
+        wrapper.appendChild(this.#buildCopyIcon());
 
-        divL1.appendChild(this.textArea);
-        divL1.appendChild(this.#buildCopyIcon());
-        divContainer.appendChild(divL1);
-
+        const divContainer = createElement('div', ['form-group']);
+        divContainer.appendChild(wrapper);
         return divContainer;
     }
 
-    #buildCopyIcon(){
-        let a = createElement("a", [])
-        let img = createElement("img", ["copy-icon"]);
+    #buildCopyIcon() {
+        const a = createElement("a", []);
+        const img = createElement("img", ["copy-icon"]);
 
-        img.src = this.imgSrc;
+        img.src = 'assets/icons/general/copy.png';
         img.style.cssText = 'position: absolute; bottom: 5px; right: 5px;height: 25px; width: 25px;';
         img.setAttribute("alt", "Copy");
 

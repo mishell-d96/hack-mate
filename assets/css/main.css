@@ -20,7 +20,7 @@
     --popup-corner-radius: 21px; /* Firefox's rounded popup panel corners in screen px (tuned on macOS) */
     /* code elements that sit on the popup's rounded corners: the popup radius (divided by the zoom to
        get css px) minus the inset of a useful command modal's code element (modal-content border 1px
-       + modal-body p-1 4px). The checklist code element reuses it so both corners look the same */
+       + modal-body p-1 4px). Every other code element in a corner reuses it, so they all look the same */
     --popup-code-element-radius: calc(var(--popup-corner-radius) / var(--popup-scale) - 5px);
 }
 
@@ -84,7 +84,7 @@
     background: none; /* No background for the scrollbar thumb */
 }
 
-/* make sure an iframe keeps the original styling settings */
+/* white dropdown arrows on the dark selects and accordion buttons */
 .form-select, .accordion-button::after {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
 }
@@ -93,32 +93,13 @@
     border-right: 1px solid var(--vscode-blue);
 }
 
-nav-item {
-    border: 2px solid var(--vscode-blue) !important;
-}
-
-.table-container {
-    max-width: 100%;
-    max-height: 100%;
-    overflow-x: scroll; /* Enables horizontal scrolling */
-    overflow-y: scroll;
-}
-
-/* for block of numbers */
+/* the line numbers of a code element are not selectable, so they never end up in a copy */
 td.hljs-ln-numbers {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
     user-select: none;
-
     text-align: right;
     color: #ccc;
     vertical-align: top;
     padding-right: 5px;
-
-    /* your custom style here */
 }
 
 
@@ -164,45 +145,38 @@ textarea, select, #resources-table > thead > tr > th, #resources-table > tbody >
 }
 
 /* Same space between the copy button and the code element border as in the checklist (~4px). The
-   button is positioned against the modal body (with and without a command_list), whose p-1 already
-   puts the border 4px inside that edge - so the inline 5px offset is dropped and only the button's
-   m-2 margin remains: 8px margin - 4px padding = 4px from the border. A stylesheet rule instead of an
-   inline style, so it survives the code element being rebuilt by the pentest parameters */
+   button is positioned against the modal body, whose p-1 puts the border 4px inside that edge, so
+   only the button's m-2 margin is kept: 8px - 4px = 4px. A stylesheet rule instead of an inline
+   style, so it survives the code element being rebuilt by the pentest parameters */
 [id^="useful-command-modal-"] .modal-body .copy-icon-code {
     bottom: 0 !important;
     right: 0 !important;
 }
 
-/* The checklist and shell assistant code elements sit in the popup's bottom-right corner: same
-   rounding as the useful commands code element there. For the checklist this targets the bordered
-   CodeElement container, not its plain wrapper that carries the same id; the shell assistant boxes are
-   static markup in index.html and carry popup-corner-code-element. Only the border is curved - the
-   shell assistant corner holds the copy button column, not the code, so nothing needs clipping.
-   main.css loads BEFORE bootstrap, whose .rounded is !important as well - at equal specificity that
-   one wins, so the class is combined with .rounded to outrank it. Output textareas carry .form-control
-   instead of .rounded, so they are matched on that */
-[id^="checklist-assistant-"][id$="-code-element-container"].border-vscode-blue,
+/* Code elements, textareas and the iframe at the bottom of a tab sit in the popup's bottom-right
+   corner: they carry popup-corner-code-element and get the same rounding as the useful commands
+   code element. main.css loads BEFORE bootstrap, whose .rounded is !important as well - at equal
+   specificity that one wins, so the class is combined with .rounded (or .form-control for
+   textareas) to outrank it */
 .popup-corner-code-element.rounded,
 .popup-corner-code-element.form-control {
     border-bottom-right-radius: var(--popup-code-element-radius) !important;
 }
 
 .btn-outline-custom {
-    background-color: var(--vscode-dark-4) !important; /* Keep background transparent for outline effect */
-    color: var(--custom-white) !important; /* Darker neon blue text */
-    border: 1px solid var(--vscode-blue) !important; /* Darker neon blue outline */
-}
-
-.background-toast-header {
-    background-color: var(--vscode-dark-1) !important; /* Keep background transparent for outline effect */
-    color: var(--custom-white) !important; /* Darker neon blue text */
-    border: 1px solid var(--vscode-blue) !important; /* Darker neon blue outline */
+    background-color: var(--vscode-dark-4) !important;
+    color: var(--custom-white) !important;
+    border: 1px solid var(--vscode-blue) !important;
 }
 
 .btn-outline-custom:hover {
-    background-color: var(--vscode-dark-2) !important; /* Use hover gradient */
-    color: var(--custom-white) !important; /* Darker neon blue text */
-    border-color: var(--vscode-blue) !important; /* Slightly lighter neon blue on hover */
+    background-color: var(--vscode-dark-2) !important;
+}
+
+.background-toast-header {
+    background-color: var(--vscode-dark-1) !important;
+    color: var(--custom-white) !important;
+    border: 1px solid var(--vscode-blue) !important;
 }
 
 @font-face {
@@ -246,10 +220,6 @@ textarea {
     font-size: 11px;
 }
 
-.navbar-item-text-size {
-    font-size: 11px;
-}
-
 .bg-code-4 {
     background: var(--vscode-dark-4) !important;
 }
@@ -260,14 +230,6 @@ textarea {
 
 .bg-code-2 {
     background: var(--vscode-dark-2) !important;
-}
-
-.bg-code-1 {
-    background: var(--vscode-dark-1) !important;
-}
-
-.active-link {
-    color: white !important;
 }
 
 /* Firefox paints the popup panel and its border with the document background colour,
@@ -293,15 +255,9 @@ body {
 }
 
 .sort-icon {
-    font-size: 0.8em; /* Adjust the size as needed */
-    margin-left: 5px; /* Adds some space between the header text and the icon */
-    cursor: pointer; /* Change cursor to pointer to indicate it's clickable */
-}
-
-.see-more {
-    color: var(--vscode-blue);
+    font-size: 0.8em;
+    margin-left: 5px;
     cursor: pointer;
-    text-decoration: underline;
 }
 
 .inactive-link {
@@ -320,41 +276,30 @@ li {
     margin-left: 0;
 }
 
-.container-l1-custom {
-    max-height: 490px;
-    min-height: 490px;
-    /*border: 1px solid greenyellow;*/
+/* fixed-height tab content (scrolling, hidden scrollbars) that spreads its children vertically */
+.container-l1-custom,
+.container-l2-custom,
+.container-useful-commands {
     overflow-x: scroll;
     overflow-y: scroll;
     display: flex;
     flex-direction: column;
-    justify-content: space-between; /* Ensures even vertical spacing */
+    justify-content: space-between;
+}
+
+.container-l1-custom {
+    max-height: 490px;
+    min-height: 490px;
 }
 
 .container-l2-custom {
     max-height: 449px;
     min-height: 449px;
-    /*border: 1px solid white;*/
-    overflow-x: scroll;
-    overflow-y: scroll;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between; /* Ensures even vertical spacing */
 }
 
 .container-useful-commands {
     max-height: 453px;
     min-height: 453px;
-    /*border: 1px solid white;*/
-    overflow-x: scroll;
-    overflow-y: scroll;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between; /* Ensures even vertical spacing */
-}
-
-.btn-link {
-    color: var(--vscode-blue) !important;
 }
 
 .copy-icon-code {

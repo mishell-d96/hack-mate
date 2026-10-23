@@ -62,16 +62,18 @@ class EncoderDecoder {
         return str.split('').map(char => `&#${char.charCodeAt(0)};`).join('');
     }
 
+    // decodes only the entities; anything around them is dropped (no entities -> empty string)
     static decodeDecimal(str) {
-        return str.match(/&#\d+;/g).map(entity => String.fromCharCode(parseInt(entity.slice(2, -1)))).join('');
+        return (str.match(/&#\d+;/g) || []).map(entity => String.fromCharCode(parseInt(entity.slice(2, -1)))).join('');
     }
 
     static encodeHex(str) {
         return str.split('').map(char => `&#x${char.charCodeAt(0).toString(16)};`).join('');
     }
 
+    // decodes only the entities; anything around them is dropped (no entities -> empty string)
     static decodeHex(str) {
-        return str.match(/&#x[\da-fA-F]+;/g).map(entity => String.fromCharCode(parseInt(entity.slice(3, -1), 16))).join('');
+        return (str.match(/&#x[\da-fA-F]+;/g) || []).map(entity => String.fromCharCode(parseInt(entity.slice(3, -1), 16))).join('');
     }
 
     static encodeHTML(str) {

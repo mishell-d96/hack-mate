@@ -17,70 +17,52 @@ const powershell = "language-powershell"
  */
 function createElement(elementName, classes) {
     const e = document.createElement(elementName);
-    for (let index = 0; index < classes.length; index++) {
-        e.classList.add(classes[index]);
-    }
+    e.classList.add(...classes);
     return e;
 }
 
-
 /**
- * generateDynamicId()
+ * filterOnKeyup()
  *
- * Generates a unique dynamic ID string.
+ * Shows only the items whose text contains the value typed into the input field (case insensitive).
  *
- * This function creates a random ID by combining:
- * - Random numbers between 1 and 1,000,000
- * - Random alphanumeric strings
- *
- * The resulting ID is highly unlikely to duplicate,
- * making it suitable for use as a unique identifier.
- *
- * @returns {string} A unique dynamically generated ID
+ * @param {string} inputFieldId - The ID of the input field (without a hashtag).
+ * @param {string} itemSelector - Selector of the items to filter.
  */
-function generateDynamicId() {
-    return `${Math.floor((Math.random() * 999999) + 1)}${Math.random().toString(36)}${Math.floor((Math.random() * 999999) + 1)}${Math.random().toString(36)}${Math.floor((Math.random() * 999999) + 1)}`
+function filterOnKeyup(inputFieldId, itemSelector) {
+    $(document).ready(function () {
+        $(`#${inputFieldId}`).on("keyup", function () {
+            const value = $(this).val().toLowerCase();
+            $(itemSelector).each(function () {
+                $(this).toggle($(this).text().toLowerCase().includes(value));
+            });
+        });
+    });
 }
-
 
 /**
  * searchTable()
  *
- * Searches for a specific value in a table. The number of columns or rows does not matter.
- *
- * This function adds a 'keyup' event listener to the input field with the specified ID.
- * When the user enters text, the value is compared to the text in each row of the table.
- * Rows containing the entered value are displayed, while others are hidden.
+ * Filters the rows of a table on the value typed into the input field. The number of columns or
+ * rows does not matter.
  *
  * @param {string} inputFieldId - The ID of the input field (without a hashtag).
  * @param {string} tableId - The ID of the table (without a hashtag).
  */
 function searchTable(inputFieldId, tableId) {
-    $(document).ready(function () {
-        $(`#${inputFieldId}`).on("keyup", function () {
-            var value = $(this).val().toLowerCase();
-            $(`#${tableId} tbody tr`).filter(function () {
-                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-            });
-        });
-    });
+    filterOnKeyup(inputFieldId, `#${tableId} tbody tr`);
 }
 
 /**
- * searchList : searches for a value specific in a list.
+ * searchList()
  *
- * @param {*} inputFieldId id of the input field (no hashtag)
- * @param {*} listId id of the list (no hashtag)
+ * Filters the items of a list on the value typed into the input field.
+ *
+ * @param {string} inputFieldId - The ID of the input field (without a hashtag).
+ * @param {string} listId - The ID of the list (without a hashtag).
  */
 function searchList(inputFieldId, listId) {
-    $(document).ready(function () {
-        $(`#${inputFieldId}`).on("keyup", function () {
-            var value = $(this).val().toLowerCase();
-            $(`#${listId} li`).filter(function () {
-                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-            });
-        });
-    });
+    filterOnKeyup(inputFieldId, `#${listId} li`);
 }
 
 /**
@@ -92,19 +74,12 @@ function initTableSortable() {
     let currentSortColumn = null;
     let sortDirection = 1; // 1 for ascending, -1 for descending
 
-    // Function to sort the table
     function sortTable(table, columnIndex) {
-        const rows = Array.from(table.tBodies[0].rows);
-
-        if (currentSortColumn === columnIndex) {
-            sortDirection *= -1; // Reverse sort direction
-        } else {
-            sortDirection = 1; // Default to ascending
-        }
-
+        sortDirection = currentSortColumn === columnIndex ? sortDirection * -1 : 1;
         currentSortColumn = columnIndex;
 
-        rows.sort((rowA, rowB) => {
+        const tbody = table.tBodies[0];
+        const rows = Array.from(tbody.rows).sort((rowA, rowB) => {
             const cellA = rowA.cells[columnIndex].innerText;
             const cellB = rowB.cells[columnIndex].innerText;
 
@@ -115,38 +90,22 @@ function initTableSortable() {
             return cellA.localeCompare(cellB) * sortDirection;
         });
 
-        // Update the table with sorted rows
-        const tbody = table.tBodies[0];
-        while (tbody.firstChild) {
-            tbody.removeChild(tbody.firstChild);
-        }
-
-        tbody.append(...rows);
-
-        // Update sort icons
+        tbody.replaceChildren(...rows);
         updateSortIcons(table, columnIndex);
     }
 
-    // Function to update sort icons
     function updateSortIcons(table, columnIndex) {
-        const headers = table.querySelectorAll("th .sort-icon");
-        headers.forEach((icon, index) => {
-            if (index === columnIndex) {
-                icon.innerHTML = sortDirection === 1 ? "&#9650;" : "&#9660;";
-            } else {
-                icon.innerHTML = "&#9650;"; // Default to ascending icon
-            }
+        table.querySelectorAll("th .sort-icon").forEach((icon, index) => {
+            // ▲ ascending (also the default), ▼ descending
+            icon.textContent = index === columnIndex && sortDirection === -1 ? "▼" : "▲";
         });
     }
 
-    // Initialize the sorting functionality on all tables
     document.querySelectorAll("table").forEach(table => {
         table.querySelectorAll("th").forEach((header, index) => {
-            // Add a span for the sort icon if not already present
             if (!header.querySelector(".sort-icon")) {
-                const sortIcon = document.createElement("span");
-                sortIcon.className = "sort-icon";
-                sortIcon.innerHTML = "&#9650;"; // Default to ascending icon
+                const sortIcon = createElement("span", ["sort-icon"]);
+                sortIcon.textContent = "▲";
                 header.appendChild(sortIcon);
             }
             header.addEventListener("click", () => sortTable(table, index));
@@ -198,7 +157,7 @@ function setHighlightedCode(element, code) {
  * @returns {string} - The escaped string.
  */
 function escapeHTML(str) {
-    return str.replace(/&/g, "&amp;")
+    return String(str).replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
@@ -352,35 +311,27 @@ function captureAndCopyCodeElementToClipboard(element, language) {
         // Ensure the clone is removed even in case of an error
         document.body.removeChild(clone);
     });
-};
+}
 
 /**
- * dispatchInputEvent()
+ * dispatchBubblingEvent()
  *
- * Dispatches an input event on the specified element.
+ * Dispatches a bubbling, cancelable event of the given type on the element.
  */
+function dispatchBubblingEvent(element, type) {
+    element.dispatchEvent(new Event(type, {bubbles: true, cancelable: true}));
+}
+
 function dispatchInputEvent(element) {
-    element.dispatchEvent(new Event("input", {bubbles: true, cancelable: true}));
+    dispatchBubblingEvent(element, "input");
 }
 
-/**
- * dispatchChangeEvent()
- *
- * Dispatches an input event on the specified element.
- */
 function dispatchChangeEvent(element) {
-    const event = new Event("change", {bubbles: true, cancelable: true});
-    element.dispatchEvent(event);
+    dispatchBubblingEvent(element, "change");
 }
 
-/**
- * dispatchChangeEvent()
- *
- * Dispatches an input event on the specified element.
- */
 function dispatchClickEvent(element) {
-    const event = new Event("click", {bubbles: true, cancelable: true});
-    element.dispatchEvent(event);
+    dispatchBubblingEvent(element, "click");
 }
 
 /**
@@ -432,9 +383,8 @@ function initVirtualSelect() {
 
 function initVirtualSelectTabSearch() {
     // use the tabsSorted for lookup in order to open the correct tab
-    let tabsVsSorted = getTabsVsSorted()
+    const tabsVsSorted = getTabsVsSorted();
 
-    // initialize the virtual select element
     VirtualSelect.init({
         ele: '#cm-search-tab-general',
         options: tabsVsSorted["options"],
@@ -445,10 +395,7 @@ function initVirtualSelectTabSearch() {
     });
 
     document.getElementById("cm-search-tab-general").addEventListener("change", function () {
-        let selectedValue = this.value;
-
-        // lookup the corresponding tab structure
-        const tabStructure = lookupTabById(selectedValue)
+        const tabStructure = lookupTabById(this.value);
 
         // Open the tabs from the outside in. activateTab() reports a missing nav-link instead of
         // throwing - the previous synthetic click chain called dispatchClickEvent(null) whenever an
@@ -456,48 +403,44 @@ function initVirtualSelectTabSearch() {
         [tabStructure["layer_1"], tabStructure["layer_2"], tabStructure["layer_3"]]
             .filter(Boolean)
             .forEach(activateTab);
-    })
-
-}
-
-function imageRendererTabs(data) {
-    let prefix = '';
-
-    const img_path = data.customData?.img_path?.toLowerCase();
-    const label = data.customData?.label?.toLowerCase();
-
-    // Create a temporary container to parse the HTML string
-    const tempContainer = document.createElement('div');
-    tempContainer.innerHTML = `
-                    <div> 
-                        <img src="${img_path}" style="width:20px;height:20px;margin-right:8px;vertical-align:middle;"> 
-                        <span>${label}</span>
-                    </div>
-                `;
-
-    // Get the complete prefix (now with highlighted code)
-    prefix = tempContainer.innerHTML;
-
-    return `${prefix}${data.label}`;
+    });
 }
 
 /**
- * initToolTip()
+ * imageRendererTabs()
  *
- * initializes the bootstrap tooltip
+ * Renders a tab search option as its icon and label. virtual-select inserts the returned string as
+ * HTML, so the values are escaped.
+ */
+function imageRendererTabs(data) {
+    const imgPath = escapeHTML(data.customData?.img_path?.toLowerCase() ?? "");
+    const label = escapeHTML(data.customData?.label?.toLowerCase() ?? "");
+
+    return `
+                    <div>
+                        <img src="${imgPath}" style="width:20px;height:20px;margin-right:8px;vertical-align:middle;">
+                        <span>${label}</span>
+                    </div>
+                ${data.label}`;
+}
+
+/**
+ * initTooltip()
+ *
+ * initializes the bootstrap tooltips, of which only one is shown at a time
  */
 function initTooltip() {
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl, {
-            delay: {"show": 50, "hide": 50}
-        });
-    });
+    const tooltips = Array.from(
+        document.querySelectorAll('[data-bs-toggle="tooltip"]'),
+        element => new bootstrap.Tooltip(element, {delay: {"show": 50, "hide": 50}})
+    );
 
-    document.addEventListener('show.bs.tooltip', function () {
-        var activeTooltips = document.querySelectorAll('.tooltip.show');
-        activeTooltips.forEach(function (tooltip) {
-            tooltip.tooltip('hide');
+    document.addEventListener('show.bs.tooltip', function (event) {
+        const showing = bootstrap.Tooltip.getInstance(event.target);
+        tooltips.forEach(tooltip => {
+            if (tooltip !== showing) {
+                tooltip.hide();
+            }
         });
     });
 }
@@ -510,26 +453,18 @@ function initTooltip() {
  */
 function initRefreshControl() {
     document.querySelectorAll(".refresh-control").forEach(element => {
-        // Add event listener to each element
         element.addEventListener("click", function () {
-            let controlRefreshState = element.getAttribute("data-control-refresh-active");
-            let controlRefreshTbody = document.getElementById(element.value)
-
-            if (controlRefreshState === "true") {
-                element.classList.remove("btn-outline-danger")
-                element.classList.add("btn-outline-primary")
-                element.innerText = "Start refresh"
-                element.setAttribute("data-control-refresh-active", "false");
-                controlRefreshTbody.setAttribute("data-control-update", "false")
-
-            } else if (controlRefreshState === "false") {
-                element.classList.remove("btn-outline-primary")
-                element.classList.add("btn-outline-danger")
-                element.innerText = "Stop refresh"
-                element.setAttribute("data-control-refresh-active", "true");
-                controlRefreshTbody.setAttribute("data-control-update", "true")
-
+            const state = element.getAttribute("data-control-refresh-active");
+            if (state !== "true" && state !== "false") {
+                return;
             }
+
+            const activate = state === "false";
+            element.classList.toggle("btn-outline-danger", activate);
+            element.classList.toggle("btn-outline-primary", !activate);
+            element.innerText = activate ? "Stop refresh" : "Start refresh";
+            element.setAttribute("data-control-refresh-active", String(activate));
+            document.getElementById(element.value).setAttribute("data-control-update", String(activate));
         });
     });
 }
@@ -560,146 +495,127 @@ function initReplaceHoverApp() {
  * @param replaceImage onhover image to use
  */
 function replaceHover(elementId, prefix, image, replaceImage) {
-    // add onmouseenter (hover image)
-    document.getElementById(elementId).addEventListener("mouseenter", function () {
-        document.getElementById(elementId).src = `${prefix}${replaceImage}`
-    })
-
-    // add onmouseleave (standard image)
-    document.getElementById(elementId).addEventListener("mouseleave", function () {
-        document.getElementById(elementId).src = `${prefix}${image}`
-    })
-}
-
-function replaceHoverByClass(className, prefix, image, replaceImage) {
-    document.querySelectorAll(`.${className}`).forEach(element => {
-        // add onmouseenter (hover image)
-        element.addEventListener("mouseenter", function () {
-            element.src = `${prefix}${replaceImage}`
-            // update the pointer to indicate that it is clickable
-            element.style.cursor = "pointer";
-        })
-
-        // add onmouseleave (standard image)
-        element.addEventListener("mouseleave", function () {
-            element.src = `${prefix}${image}`
-            // reset the pointer to default
-            element.style.cursor = "default";
-        })
-    })
+    const element = document.getElementById(elementId);
+    element.addEventListener("mouseenter", () => element.src = `${prefix}${replaceImage}`);
+    element.addEventListener("mouseleave", () => element.src = `${prefix}${image}`);
 }
 
 /**
- * copyContentByClass()
+ * replaceHoverByClass()
+ *
+ * replaceHover() for every element with the given class, which also get a pointer while hovered
+ */
+function replaceHoverByClass(className, prefix, image, replaceImage) {
+    document.querySelectorAll(`.${className}`).forEach(element => {
+        element.addEventListener("mouseenter", () => {
+            element.src = `${prefix}${replaceImage}`;
+            element.style.cursor = "pointer";
+        });
+        element.addEventListener("mouseleave", () => {
+            element.src = `${prefix}${image}`;
+            element.style.cursor = "default";
+        });
+    });
+}
+
+// the copy icon that currently shows the success image
+let activeCopyIcon = null;
+
+/**
+ * getCopyText()
+ *
+ * The text a copy icon copies: the value of the textarea next to a 'copy-icon', or the code next to
+ * a 'copy-icon-code' - without the line numbers when hljs-ln added them.
+ *
+ * @param icon the clicked copy icon
+ * @returns {string|null} the text, or null when there is nothing to copy from
+ */
+function getCopyText(icon) {
+    const container = icon.closest('div');
+    if (!container) {
+        return null;
+    }
+
+    if (icon.classList.contains('copy-icon')) {
+        const textarea = container.querySelector('textarea');
+        return textarea ? textarea.value : null;
+    }
+
+    const codeElement = container.querySelector('pre code');
+    if (!codeElement) {
+        return null;
+    }
+
+    const codeLines = codeElement.querySelectorAll('.hljs-ln-code');
+    return codeLines.length > 0
+        ? Array.from(codeLines, line => line.textContent).join('\n')
+        : codeElement.innerText;
+}
+
+/**
+ * initCopyContentByClass()
  *
  * Copy content from elements using the 'copy-icon' and 'copy-icon-code' classes
- *
  */
 function initCopyContentByClass() {
     document.addEventListener('click', function (event) {
-            if (event.target.classList.contains('copy-icon') || event.target.classList.contains('copy-icon-code')) {
-                if (activeCopyIcon) {
-                    activeCopyIcon.src = "assets/icons/general/copy.png";
-                }
-
-                let img = event.target;
-                activeCopyIcon = img;
-
-                // Maintain the current position and other styles
-                img.style.pointerEvents = "none";
-
-                let container = event.target.closest('div');
-                if (container) {
-                    if (img.classList.contains('copy-icon')) {
-                        let textarea = container.querySelector('textarea');
-                        if (textarea) {
-                            let textAreaText = textarea.value;
-                            if (textAreaText.length === 0) {
-                                createToast('Failed to copy - empty content', 3000, "error");
-                            } else {
-                                navigator.clipboard.writeText(textAreaText).then(() => {
-                                    console.log('[*] Code copied to clipboard');
-                                    createToast('Content has been copied successfully!', 3000);
-                                }).catch(err => {
-                                    console.error('[*] Could not copy code:', err);
-                                });
-                            }
-                        }
-                    } else if (img.classList.contains('copy-icon-code')) {
-                        let preElement = container.querySelector('pre');
-                        if (preElement) {
-                            let codeElement = preElement.querySelector('code');
-                            if (codeElement) {
-                                // Check if line numbers are present (hljs-ln-code elements)
-                                let codeLines = codeElement.querySelectorAll('.hljs-ln-code');
-                                let codeText;
-
-                                if (codeLines.length > 0) {
-                                    // Extract text only from code lines, excluding line numbers
-                                    codeText = Array.from(codeLines)
-                                        .map(line => line.textContent)
-                                        .join('\n');
-                                } else {
-                                    // Fallback to innerText if no line numbers present
-                                    codeText = codeElement.innerText;
-                                }
-
-                                if (codeText.length === 0) {
-                                    createToast('Failed to copy - empty content', 3000, "error");
-                                    return;
-                                } else {
-                                    navigator.clipboard.writeText(codeText).then(() => {
-                                        console.log('[*] Code copied to clipboard');
-                                        createToast('Content has been copied successfully!', 3000);
-                                    }).catch(err => {
-                                        console.error('[*] Could not copy code:', err);
-                                    });
-                                }
-                            }
-                        }
-
-                    }
-
-                    img.src = "assets/icons/general/copy-success.png";
-                    setTimeout(function () {
-                        if (activeCopyIcon === img) {
-                            img.src = "assets/icons/general/copy.png";
-                            img.style.pointerEvents = "";
-                            activeCopyIcon = null;
-                        }
-                    }, 2000);
-                }
-            }
+        const icon = event.target;
+        if (!icon.classList.contains('copy-icon') && !icon.classList.contains('copy-icon-code')) {
+            return;
         }
-    )
-    ;
-}
 
-let activeCopyIcon = null;
+        const text = getCopyText(icon);
+        if (text === null) {
+            return;
+        }
+        if (text.length === 0) {
+            createToast('Failed to copy - empty content', 3000, "error");
+            return;
+        }
+
+        navigator.clipboard.writeText(text).then(() => {
+            createToast('Content has been copied successfully!', 3000);
+        }).catch(err => {
+            console.error('[*] Could not copy code:', err);
+            createToast('Failed to copy to the clipboard!', 3000, "error");
+        });
+
+        // only one icon shows the success image at a time
+        if (activeCopyIcon && activeCopyIcon !== icon) {
+            activeCopyIcon.src = "assets/icons/general/copy.png";
+            activeCopyIcon.style.pointerEvents = "";
+        }
+        activeCopyIcon = icon;
+
+        icon.src = "assets/icons/general/copy-success.png";
+        icon.style.pointerEvents = "none";
+        setTimeout(function () {
+            if (activeCopyIcon === icon) {
+                icon.src = "assets/icons/general/copy.png";
+                icon.style.pointerEvents = "";
+                activeCopyIcon = null;
+            }
+        }, 2000);
+    });
+}
 
 /**
  * initApplyPentestParameters()
  *
- * Initializes the "Apply Changes" button for pentest parameters.
+ * Initializes the "Apply Changes" button for pentest parameters: a spinner, then "Updated!", then
+ * the original content again.
  */
 function initApplyPentestParameters() {
-    // save the button as a local variable
-    let button = document.getElementById(pentestParameterUpdateButtonId);
+    const button = document.getElementById(pentestParameterUpdateButtonId);
 
-    // Add an event listener to the apply changes button
     button.addEventListener("click", function () {
+        const originalContent = button.innerHTML;
 
-        // save the original content of the button
-        let originalContent = button.innerHTML;
-
-        // change the content of the button to indicate that it is updating
         button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>'
         button.setAttribute("disabled", "true");
 
-        // wait 1.5 seconds before updating the button content
         setTimeout(() => {
             button.innerHTML = "Updated!";
-            // wait another second before resetting the button content and removing the disabled attribute
             setTimeout(() => {
                 button.innerHTML = originalContent;
                 button.removeAttribute("disabled");
@@ -711,16 +627,33 @@ function initApplyPentestParameters() {
 /**
  * replacePentestParameters()
  *
- * replaces the pentest parameters in the given text with the values from localStorage
+ * Replaces the pentest parameter placeholders in the given text with their values from
+ * localStorage. A placeholder without a value is left as is. All placeholders are replaced in a
+ * single pass, so a value that happens to contain another placeholder is not replaced again.
+ *
  * @param text
- * @returns {*}
+ * @returns {*} the text with the values filled in; anything that is not a string is returned as is
  */
 function replacePentestParameters(text) {
-    // loop over pentest parameters
+    if (typeof text !== "string") {
+        return text;
+    }
+
+    const replacements = {};
     Object.entries(pentestParameters).forEach(([id, placeholder]) => {
-        text = text.replaceAll(placeholder, (localStorage.getItem(id) === "" ? placeholder : localStorage.getItem(id)));
+        const value = localStorage.getItem(id);
+        if (value) {
+            replacements[placeholder] = value;
+        }
     });
-    return text
+
+    const placeholders = Object.keys(replacements);
+    if (placeholders.length === 0) {
+        return text;
+    }
+
+    const pattern = new RegExp(placeholders.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    return text.replace(pattern, match => replacements[match]);
 }
 
 /**
@@ -728,31 +661,22 @@ function replacePentestParameters(text) {
  *
  * @param {string} message - The message to be displayed inside the toast.
  * @param {number} [delay=3000] - The optional delay before the toast disappears (in milliseconds).
+ * @param {string} [icon="success"] - "success" or anything else for the error icon.
  */
 function createToast(message, delay = 3000, icon = "success") {
-    // Ensure there's a container for toasts at the bottom-right of the page
+    // a single container, centered at the top of the popup
     let toastContainer = document.getElementById('toast-container');
 
     if (!toastContainer) {
         toastContainer = document.createElement('div');
         toastContainer.id = 'toast-container';
-        toastContainer.style.position = 'absolute';
-        toastContainer.style.top = '20px';
-        toastContainer.style.width = 'fit-content'; // Set width to fit content
-        toastContainer.style.zIndex = '1050';
-        toastContainer.style.left = '50%'; // Center horizontally
-        toastContainer.style.transform = 'translateX(-50%)'; // Adjust for centering
-
+        toastContainer.style.cssText = 'position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: fit-content; z-index: 1050;';
         document.body.appendChild(toastContainer);
     }
 
-    // Create a unique ID for the toast
-    const toastId = `toast-${Date.now()}`;
-    let usedIcon = icon === "success" ? "assets/icons/general/coloured/success-toast-icon.png" : "assets/icons/general/coloured/error-toast-icon.png";
-
     // Build the toast via DOM API so any caller-supplied message is treated as text, not HTML.
     const toastElement = document.createElement('div');
-    toastElement.id = toastId;
+    toastElement.id = `toast-${Date.now()}`;
     toastElement.className = 'toast';
     toastElement.setAttribute('role', 'alert');
     toastElement.setAttribute('aria-live', 'assertive');
@@ -764,11 +688,12 @@ function createToast(message, delay = 3000, icon = "success") {
     toastHeader.className = 'toast-header background-toast-header w-100';
 
     const messageWrap = document.createElement('div');
-    messageWrap.style.wordWrap = 'break-word';
-    messageWrap.style.overflowWrap = 'break-word';
+    messageWrap.style.cssText = 'word-wrap: break-word; overflow-wrap: break-word;';
 
     const iconImg = document.createElement('img');
-    iconImg.src = usedIcon;
+    iconImg.src = icon === "success"
+        ? "assets/icons/general/coloured/success-toast-icon.png"
+        : "assets/icons/general/coloured/error-toast-icon.png";
     iconImg.alt = 'icon';
     iconImg.style.cssText = 'width:20px;height:20px; margin-right:8px; vertical-align:middle;';
 
@@ -776,17 +701,9 @@ function createToast(message, delay = 3000, icon = "success") {
     messageWrap.appendChild(document.createTextNode(String(message)));
     toastHeader.appendChild(messageWrap);
     toastElement.appendChild(toastHeader);
-
     toastContainer.appendChild(toastElement);
 
-    // Initialize the toast
-    const toast = new bootstrap.Toast(toastElement);
-
-    // Show the toast
-    toast.show();
-
-    // Automatically remove the toast after it disappears
-    setTimeout(() => {
-        toastElement.remove();
-    }, delay);
+    // removed once bootstrap has finished hiding it, so the fade-out is not cut short
+    toastElement.addEventListener('hidden.bs.toast', () => toastElement.remove());
+    new bootstrap.Toast(toastElement).show();
 }

@@ -10,9 +10,9 @@ class Modal {
     }
 
     /**
-     * buildModalButton()
+     * #buildModalButton()
      *
-     * build a modal using bootstrap modal structure
+     * the image button that opens the modal, with a hover image and an optional tooltip
      */
     #buildModalButton() {
         let a = createElement("a", [])
@@ -78,7 +78,6 @@ class Modal {
         modalDialog.style.height = `${window.innerHeight / zoom}px`
 
         modalContent.style.cssText = "height: 100%; width: 100%;"
-        // borderRadius removed - keeps Bootstrap's default rounded corners
         modalBody.style.cssText = "height: calc(100% - 60px); overflow-y: auto;"
 
         modalBody.appendChild(modalBodyContent)
@@ -91,23 +90,13 @@ class Modal {
         modalDialog.appendChild(modalContent)
         divContainer.appendChild(modalDialog)
 
+        // the open modal is stored, so it can be reopened with the popup
+        divContainer.addEventListener('shown.bs.modal', () => localStorage.setItem('activeModal', this.modalId));
+        divContainer.addEventListener('hidden.bs.modal', () => localStorage.setItem('activeModal', ""));
+
         document.getElementById("modal-container").appendChild(divContainer)
-        this.#openModalEventListener(this.modalId);
-        this.#closeModalEventListener(this.modalId);
 
         return this.#buildModalButton()
-    }
-
-    #openModalEventListener(modalId) {
-        document.getElementById(modalId).addEventListener('shown.bs.modal', function () {
-            localStorage.setItem('activeModal', modalId);
-        });
-    }
-
-    #closeModalEventListener(modalId){
-        document.getElementById(modalId).addEventListener('hidden.bs.modal', function () {
-            localStorage.setItem('activeModal', "");
-        });
     }
 
 }

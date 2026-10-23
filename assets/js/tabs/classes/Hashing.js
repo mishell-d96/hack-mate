@@ -38,17 +38,17 @@ class Hashing {
 
         let half1 = password.substring(0, 7);
         let half2 = password.substring(7, 14);
-        let hash1 = this.desEncrypt(half1, magic);
-        let hash2 = this.desEncrypt(half2, magic);
+        let hash1 = Hashing.#desEncrypt(half1, magic);
+        let hash2 = Hashing.#desEncrypt(half2, magic);
         let lm = (hash1 + hash2).toUpperCase();
 
         // Return in LM:NT format
         return `${lm}:${ntlm}`;
     }
 
-    // Helper methods (keep your existing ones)
-    static desEncrypt(key, plaintext) {
-        let desKey = this.createDESKey(key);
+    // DES-encrypts the plaintext with a 7-character key (LM hash helper)
+    static #desEncrypt(key, plaintext) {
+        let desKey = Hashing.#createDESKey(key);
         let encrypted = CryptoJS.DES.encrypt(
             CryptoJS.enc.Latin1.parse(plaintext),
             CryptoJS.enc.Hex.parse(desKey),
@@ -60,7 +60,8 @@ class Hashing {
         return encrypted.ciphertext.toString(CryptoJS.enc.Hex);
     }
 
-    static createDESKey(str) {
+    // expands 7 key characters into an 8-byte DES key with odd parity
+    static #createDESKey(str) {
         let bytes = [];
         for (let i = 0; i < 7; i++) {
             bytes.push(str.charCodeAt(i));

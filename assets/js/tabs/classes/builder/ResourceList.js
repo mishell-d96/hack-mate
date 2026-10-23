@@ -5,49 +5,44 @@ class ResourceList {
         this.build();
     }
 
-    build(){
+    /**
+     * build()
+     *
+     * one table row per resource: its number, its description and its links
+     */
+    build() {
         const container = document.getElementById(this.containerId);
         if (!container) {
             console.error(`Container with ID ${this.containerId} not found.`);
             return;
         }
-        let counter = 1;
 
-        this.jsonResourceList.forEach(resource => {
-            // Initialize all relevant variables
-            let resourceTr = document.createElement('tr');
-            let resourceTdIndex = document.createElement('td');
-            let resourceTdDescription = document.createElement('td');
-            let resourceTdRemoteLinks = document.createElement('td');
-            let resourceUnorderedList = document.createElement('ul');
-            resourceUnorderedList.classList.add('m-0', 'p-0', 'list-unstyled');
-            resourceTdDescription.classList.add("w-50")
+        this.jsonResourceList.forEach((resource, index) => {
+            const tdIndex = createElement("td", []);
+            tdIndex.textContent = index + 1;
 
-            // set the description
-            resourceTdIndex.textContent = counter
-            resourceTdDescription.textContent = resource.description;
+            const tdDescription = createElement("td", ["w-50"]);
+            tdDescription.textContent = resource.description;
 
-            // loop over all links and create a link element for each
-            resource["remote_links"].forEach(element => {
-                let resourceListItem = document.createElement('li');
-                let resourceLink = document.createElement('a');
-                resourceLink.setAttribute("data-bs-toggle", "tooltip");
-                resourceLink.setAttribute("data-bs-title", element.tooltip);
+            const linkList = createElement("ul", ["m-0", "p-0", "list-unstyled"]);
+            resource["remote_links"].forEach(remoteLink => {
+                const link = createElement("a", []);
+                link.setAttribute("data-bs-toggle", "tooltip");
+                link.setAttribute("data-bs-title", remoteLink.tooltip);
+                link.textContent = remoteLink.name;
+                link.href = remoteLink.url;
 
-                resourceLink.textContent = element.name;
-                resourceLink.href = element.url;
+                const li = createElement("li", []);
+                li.appendChild(link);
+                linkList.appendChild(li);
+            });
 
-                resourceListItem.appendChild(resourceLink)
-                resourceUnorderedList.appendChild(resourceListItem);
-            })
-            resourceTdRemoteLinks.appendChild(resourceUnorderedList);
+            const tdLinks = createElement("td", []);
+            tdLinks.appendChild(linkList);
 
-            // apply all elements
-            resourceTr.appendChild(resourceTdIndex);
-            resourceTr.appendChild(resourceTdDescription);
-            resourceTr.appendChild(resourceTdRemoteLinks);
-            container.appendChild(resourceTr);
-            counter += 1
+            const tr = createElement("tr", []);
+            tr.append(tdIndex, tdDescription, tdLinks);
+            container.appendChild(tr);
         });
     }
 }
