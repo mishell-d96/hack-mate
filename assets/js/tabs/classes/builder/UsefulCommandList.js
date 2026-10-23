@@ -258,7 +258,11 @@ class UsefulCommandList {
      * The option value is derived from the entry itself and NOT from its position, so a stored
      * selection survives a command being inserted above it.
      *
-     * The label is the description, which is all a row shows. The command is handed over as the
+     * The label is the description prefixed with its roman numeral (I. II. III. ...). The numbering
+     * is based on the options that are actually built, so a skipped (empty) entry never leaves a gap
+     * in it, and it is NOT part of the value - a stored selection survives a renumbering.
+     *
+     * The description is all a row shows. The command is handed over as the
      * ALIAS: virtual-select reads the alias in its search filter only and never renders it, so the
      * command is searchable without cluttering the dropbox with it.
      *
@@ -290,7 +294,7 @@ class UsefulCommandList {
             usedValues.add(value);
 
             options.push({
-                label: description,
+                label: `${toRomanNumeral(options.length + 1)}. ${description}`,
                 value: value,
                 alias: command,
                 // the alias is lowercased by virtual-select, so the command is carried here as well

@@ -93,6 +93,16 @@ $profiles=netsh advfirewall show allprofiles|Select-String "Policy";$defaultAllo
 # netsh firewall show state
 # netsh firewall show config`,
                 code_language: "powershell",
+                command_list: [
+                    {
+                        "description": "test",
+                        "command": `test`
+                    },
+                    {
+                        "description": "",
+                        "command": ``
+                    },
+                ]
             },
             {
                 title: "Storage enumeration & network shares/ mapped drives",

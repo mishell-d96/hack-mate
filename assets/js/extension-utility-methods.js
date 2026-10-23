@@ -384,6 +384,36 @@ function dispatchClickEvent(element) {
 }
 
 /**
+ * toRomanNumeral()
+ *
+ * Converts a positive integer to its roman numeral (1 -> I, 4 -> IV, 14 -> XIV). Anything that is
+ * not a positive integer is returned as is, so a caller can never end up with an empty label.
+ * @param number the number to convert
+ * @returns {string}
+ */
+function toRomanNumeral(number) {
+    if (!Number.isInteger(number) || number < 1) {
+        return String(number);
+    }
+
+    const numerals = [
+        [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"],
+        [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+        [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
+    ];
+
+    let roman = "";
+    for (const [value, numeral] of numerals) {
+        while (number >= value) {
+            roman += numeral;
+            number -= value;
+        }
+    }
+
+    return roman;
+}
+
+/**
  * initVirtualSelect()
  *
  * initialize the virtual select element

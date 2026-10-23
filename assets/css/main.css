@@ -18,6 +18,10 @@
     --popup-design-height: 550px;
     --popup-scale: 1.090909; /* 600 / 550 */
     --popup-corner-radius: 21px; /* Firefox's rounded popup panel corners in screen px (tuned on macOS) */
+    /* code elements that sit on the popup's rounded corners: the popup radius (divided by the zoom to
+       get css px) minus the inset of a useful command modal's code element (modal-content border 1px
+       + modal-body p-1 4px). The checklist code element reuses it so both corners look the same */
+    --popup-code-element-radius: calc(var(--popup-corner-radius) / var(--popup-scale) - 5px);
 }
 
 /* Show vertical scrollbar only for pentest parameters */
@@ -152,13 +156,35 @@ textarea, select, #resources-table > thead > tr > th, #resources-table > tbody >
 }
 
 /* Useful commands modals fill the popup, so their code element's bottom corners sit on the popup's
-   rounded corners and get clipped - curve them concentric with the popup: the popup radius (divided by
-   the zoom to get css px) minus the code element's inset (modal-content border 1px + modal-body p-1 4px) */
+   rounded corners and get clipped - curve them concentric with the popup (--popup-code-element-radius) */
 [id^="useful-command-modal-"] .modal-body [id*="large-code-element-"][id$="-container"] {
-    --useful-command-code-radius: calc(var(--popup-corner-radius) / var(--popup-scale) - 5px);
-    border-bottom-left-radius: var(--useful-command-code-radius) !important;
-    border-bottom-right-radius: var(--useful-command-code-radius) !important;
+    border-bottom-left-radius: var(--popup-code-element-radius) !important;
+    border-bottom-right-radius: var(--popup-code-element-radius) !important;
     overflow: hidden;
+}
+
+/* Same space between the copy button and the code element border as in the checklist (~4px). The
+   button is positioned against the modal body (with and without a command_list), whose p-1 already
+   puts the border 4px inside that edge - so the inline 5px offset is dropped and only the button's
+   m-2 margin remains: 8px margin - 4px padding = 4px from the border. A stylesheet rule instead of an
+   inline style, so it survives the code element being rebuilt by the pentest parameters */
+[id^="useful-command-modal-"] .modal-body .copy-icon-code {
+    bottom: 0 !important;
+    right: 0 !important;
+}
+
+/* The checklist and shell assistant code elements sit in the popup's bottom-right corner: same
+   rounding as the useful commands code element there. For the checklist this targets the bordered
+   CodeElement container, not its plain wrapper that carries the same id; the shell assistant boxes are
+   static markup in index.html and carry popup-corner-code-element. Only the border is curved - the
+   shell assistant corner holds the copy button column, not the code, so nothing needs clipping.
+   main.css loads BEFORE bootstrap, whose .rounded is !important as well - at equal specificity that
+   one wins, so the class is combined with .rounded to outrank it. Output textareas carry .form-control
+   instead of .rounded, so they are matched on that */
+[id^="checklist-assistant-"][id$="-code-element-container"].border-vscode-blue,
+.popup-corner-code-element.rounded,
+.popup-corner-code-element.form-control {
+    border-bottom-right-radius: var(--popup-code-element-radius) !important;
 }
 
 .btn-outline-custom {
