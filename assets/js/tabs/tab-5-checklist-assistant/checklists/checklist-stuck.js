@@ -3,39 +3,40 @@ checklist["stuck_general"] = [
         chapter: "1. General tips when stuck",
         checks: [
             {
-                title: "general tips",
-                description: "Use writeups to get inspiration on how to proceed.",
-                code: `# 1. check writeups for similar applications/ machines
+                title: "Writeups of similar machines",
+                description: "Search writeups of similar applications or machines for ideas on how to proceed.",
+                code: `# 1. Search writeups of machines with the same application, service or technique
+# Note: ippsec.rocks searches IppSec's videos by keyword
 https://ippsec.rocks
-https://0xdf.gitlab.io/search
-
-# 2. if an exploit does not work, look for another, e.g. online (search by CVE if possible)
-# A: "CVE-XXXX-XXXX" PoC site:github.com,
-# B: "CVE-XXXX-XXXX" Proof of concept site:github.com
-# C: "CVE-XXXX-XXXX" exploit site:github.com`,
+https://0xdf.gitlab.io/search`,
                 code_language: bash,
             },
             {
-                title: "",
-                description: "",
-                code: ``,
+                title: "Alternative exploits (search by CVE)",
+                description: "Exploit fails? Search another PoC by CVE before giving up.",
+                code: `# 1. Google another exploit for the same CVE:
+# - "CVE-XXXX-XXXX" PoC site:github.com
+# - "CVE-XXXX-XXXX" Proof of concept site:github.com
+# - "CVE-XXXX-XXXX" exploit site:github.com`,
                 code_language: bash,
             },
         ]
     },
     {
-        chapter: "2. st*ck per protocol",
+        chapter: "2. Stuck per protocol",
         checks: [
             {
-                title: "protocol: http(s)",
-                description: "",
-                code: `# 1. check if the service is running http and https on the same port
+                title: "HTTP(S) - easily missed checks",
+                description: "Easily missed: HTTP and HTTPS on one port, SSH keys of app users via LFI.",
+                code: `# 1. Check whether the port serves both HTTP and HTTPS (browse to http:// and https:// on the same port, the content can differ)
 ...
 
-# 2. [LFI REQUIRED] - Check default users for the application(s) (no assumptions), then test SSH key paths for each discovered user via LFI
-# PG-box = "DRV4" (user 'viewer' seemed like a app-only account, but had a home directory and an SSH key)
+# 2. [LFI] Read the SSH keys of the app's default users (don't assume app-only)
+# Example: PG 'DRV4' - app user 'viewer' had a home dir and an SSH key
 /home/<FOUND_USER>/.ssh/id_rsa
 /users/<FOUND_USER>/.ssh/id_rsa
+
+# Note: also try the other key names (id_ecdsa, id_ed25519)
 `,
                 code_language: bash,
             },

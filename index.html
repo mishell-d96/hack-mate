@@ -173,7 +173,8 @@
                 <div class="tab-pane fade" id="tab1">
 
                     <!-- Nested tabs for Tools START -->
-                    <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-4" id="toolsTab" role="tablist" style="border-top-right-radius: 12px;">
+                    <ul class="nav nav-tabs border-vscode-blue-bottom bg-code-4" id="toolsTab" role="tablist"
+                        style="border-top-right-radius: 12px;">
                         <li class="nav-item">
                             <a class="nav-link active" id="general-tooling-encode-decode" data-bs-toggle="tab"
                                href="#encode_decode" role="tab">
@@ -339,7 +340,8 @@
                                             <span>Output</span>
                                             <!-- start textarea and copybutton-->
                                             <div class="position-relative d-flex">
-                                                <textarea id="hash-generate-output" readonly class="form-control popup-corner-code-element"
+                                                <textarea id="hash-generate-output" readonly
+                                                          class="form-control popup-corner-code-element"
                                                           rows="6"
                                                           style="width: 100%; padding-right: 40px;"></textarea>
                                                 <a href="#">
@@ -432,13 +434,14 @@
                                     </select>
                                     <!-- start textarea and copybutton-->
                                     <div class="position-relative d-flex mt-1">
-                            <!-- Height takes over the space the format button used to occupy: the button block was
-                                 46px (4px + 38px + 4px) and the wrapper above gained a 4px margin, so the textarea
-                                 grows from 326px to 368px. rows is kept as the fallback if the height is ever
-                                 dropped - without it a textarea falls back to 2 rows, not to its old size. -->
-                            <textarea id="general-tooling-input-formatter-text" class="form-control popup-corner-code-element"
-                                      rows="15"
-                                      style="width: 100%; height: 368px; padding-right: 40px; overflow-y: scroll; overflow-x: scroll;"></textarea>
+                                        <!-- Height takes over the space the format button used to occupy: the button block was
+                                             46px (4px + 38px + 4px) and the wrapper above gained a 4px margin, so the textarea
+                                             grows from 326px to 368px. rows is kept as the fallback if the height is ever
+                                             dropped - without it a textarea falls back to 2 rows, not to its old size. -->
+                                        <textarea id="general-tooling-input-formatter-text"
+                                                  class="form-control popup-corner-code-element"
+                                                  rows="15"
+                                                  style="width: 100%; height: 368px; padding-right: 40px; overflow-y: scroll; overflow-x: scroll;"></textarea>
                                         <a href="#">
                                             <img class="copy-icon" src="assets/icons/general/copy.png"
                                                  style="position: absolute; bottom: 5px; right: 5px;" height="25px"
@@ -1821,7 +1824,8 @@
                 <!-- tab 6 (Useful commands) start -->
                 <div class="tab-pane fade" id="tab6">
                     <!-- Nested tabs for Enum 6 -->
-                    <ul class="nav nav-tabs bg-code-4 border-0" id="useful-commands-tab" role="tablist" style="border-top-right-radius: 12px;">
+                    <ul class="nav nav-tabs bg-code-4 border-0" id="useful-commands-tab" role="tablist"
+                        style="border-top-right-radius: 12px;">
                         <li class="nav-item">
                             <a class="nav-link text-dark" id="useful-commands-command-converter-tab"
                                data-bs-toggle="tab"
@@ -2395,40 +2399,20 @@
                                 <fieldset>
                                     <div class="row g-2 align-items-end">
 
-                                        <!-- DOMAIN -->
+                                        <!-- NAMESERVER -->
                                         <div class="col-sm-6">
                                             <div class="mb-1">
-                                                <label for="pentest-parameters-DOMAIN" class="form-label">Domain
-                                                    name
+                                                <label for="pentest-parameters-NAMESERVER" class="form-label">DNS
+                                                    Nameserver
                                                     <img class="info-icon" src="assets/icons/general/info.png"
                                                          width="15px" height="15px"
                                                          data-bs-toggle="tooltip"
-                                                         data-bs-title="NetBIOS or short name of the AD domain. Example: CORP, CONTOSO">
+                                                         data-bs-title="DNS server IP, typically the Domain Controller. Example: 10.10.10.5">
                                                 </label>
-                                                <select id="pentest-parameters-DOMAIN"
+                                                <select id="pentest-parameters-NAMESERVER"
                                                         class="virtual-select-general"
                                                         data-custom-object="true"
-                                                        name="native-select" placeholder="{{DOMAIN}}"
-                                                        data-search="true"
-                                                        data-allow-new-option="true">
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <!-- FQDN -->
-                                        <div class="col-sm-6">
-                                            <div class="mb-1">
-                                                <label for="pentest-parameters-ROOTDNS" class="form-label">Root
-                                                    DNS name
-                                                    <img class="info-icon" src="assets/icons/general/info.png"
-                                                         width="15px" height="15px"
-                                                         data-bs-toggle="tooltip"
-                                                         data-bs-title="Top-level DNS suffix of the domain. Example: local, com, internal">
-                                                </label>
-                                                <select id="pentest-parameters-ROOTDNS"
-                                                        class="virtual-select-general"
-                                                        data-custom-object="true"
-                                                        name="native-select" placeholder="{{ROOTDNS}}"
+                                                        name="native-select" placeholder="{{NAMESERVER}}"
                                                         data-search="true"
                                                         data-allow-new-option="true">
                                                 </select>
@@ -2454,26 +2438,48 @@
                                             </div>
                                         </div>
 
-                                        <!-- NAMESERVER -->
+                                        <!-- DOMAIN -->
                                         <div class="col-sm-6">
                                             <div class="mb-1">
-                                                <label for="pentest-parameters-NAMESERVER" class="form-label">DNS
-                                                    Nameserver
+                                                <label for="pentest-parameters-DOMAIN" class="form-label">Domain
+                                                    name
                                                     <img class="info-icon" src="assets/icons/general/info.png"
                                                          width="15px" height="15px"
                                                          data-bs-toggle="tooltip"
-                                                         data-bs-title="DNS server IP, typically the Domain Controller. Example: 10.10.10.5">
+                                                         data-bs-title="contoso.com in dev.contoso.com, the top domain above the child domain dev">
                                                 </label>
-                                                <select id="pentest-parameters-NAMESERVER"
+                                                <select id="pentest-parameters-DOMAIN"
                                                         class="virtual-select-general"
                                                         data-custom-object="true"
-                                                        name="native-select" placeholder="{{NAMESERVER}}"
+                                                        name="native-select" placeholder="{{DOMAIN}}"
                                                         data-search="true"
                                                         data-allow-new-option="true">
                                                 </select>
                                             </div>
                                         </div>
 
+                                        <!-- FQDN -->
+                                        <div class="col-sm-6">
+                                            <div class="mb-1">
+                                                <label for="pentest-parameters-ROOTDNS" class="form-label">Root
+                                                    DNS name
+                                                    <img class="info-icon" src="assets/icons/general/info.png"
+                                                         width="15px" height="15px"
+                                                         data-bs-toggle="tooltip"
+                                                         data-bs-title="com in dev.contoso.com, the last label of the DNS name">
+                                                </label>
+                                                <select id="pentest-parameters-ROOTDNS"
+                                                        class="virtual-select-general"
+                                                        data-custom-object="true"
+                                                        name="native-select" placeholder="{{ROOTDNS}}"
+                                                        data-search="true"
+                                                        data-allow-new-option="true">
+                                                </select>
+                                            </div>
+                                        </div>
+
+
+                                        <!-- DOMAIN-SID -->
                                         <div class="col-sm-6">
                                             <div class="mb-1">
                                                 <label for="pentest-parameters-DOMAIN-SID" class="form-label">Domain
@@ -2529,6 +2535,27 @@
                                                 </select>
                                             </div>
                                         </div>
+
+                                        <!-- CHILDDOMAIN -->
+                                        <div class="col-sm-6">
+                                            <div class="mb-1">
+                                                <label for="pentest-parameters-CHILDDOMAIN" class="form-label">Child
+                                                    domain name
+                                                    <img class="info-icon" src="assets/icons/general/info.png"
+                                                         width="15px" height="15px"
+                                                         data-bs-toggle="tooltip"
+                                                         data-bs-title="dev in dev.contoso.com, a subdomain under the parent domain contoso.com">
+                                                </label>
+                                                <select id="pentest-parameters-CHILDDOMAIN"
+                                                        class="virtual-select-general"
+                                                        data-custom-object="true"
+                                                        name="native-select" placeholder="{{CHILDDOMAIN}}"
+                                                        data-search="true"
+                                                        data-allow-new-option="true">
+                                                </select>
+                                            </div>
+                                        </div>
+
                                     </div>
                                 </fieldset>
                             </div>
