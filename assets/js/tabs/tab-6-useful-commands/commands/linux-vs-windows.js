@@ -327,8 +327,8 @@ xfreerdp3 /v:'{{RHOST}}' /dynamic-resolution /cert:ignore +clipboard
 xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /dynamic-resolution /cert:ignore +clipboard
 
 # mount a specific drive
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /cert:ignore +clipboard /drive:rdp,/mnt/tmpdrive /dynamic-resolution
-xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /cert:ignore +clipboard /drive:rdp,/mnt/tmpdrive /dynamic-resolution
+xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /cert:ignore +clipboard /drive:rdp,$(pwd) /dynamic-resolution
+xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /cert:ignore +clipboard /drive:rdp,$(pwd) /dynamic-resolution
 
 # 2. rdesktop - Connect to a remote system (only domain-joined hosts)
 rdesktop '{{RHOST}}'
