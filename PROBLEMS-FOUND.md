@@ -8,13 +8,11 @@ Locations are given as file > item title, because line numbers moved with the re
 ### pentest-tools.js
 - **Rubeus.exe** (Get current-user TGT): `EXPORT KRB5CCNAME=...` should be lowercase `export`.
 - **AD PowerShell module:** a mistyped comment (`$ 6. get the members of a group`) is on a command line.
-- **rusthound-ce:** `'{{PASSWORD}}'-z` is missing a space before `-z`.
 - **certipy** (Kerberos authentication line): `-enabled -enabled` appears twice.
 - **ssh tunneling** (remote port forwarding): the `SYNTAX: [SSH_SERVER:]REMOTE_PORT:DEST_IP:DEST_PORT` line has no `#`.
 - **sshuttle:** the note `sshuttle will only route TCP traffic (NO PING, NO UDP).` has no `#`.
 - **ligolo-ng:** the test pings fall outside the routes that were just added (172.16.10.1 vs 172.16.0.0/24, 10.0.0.5 vs 10.2.0.0/24).
 - **tmux:** "split vertically" uses `''`; the tmux key is `"`.
-- **Inveigh:** `Invoke-Inveigh Y -NBNS Y` is probably missing `-LLMNR`.
 - **secretsdump.py** (step 3): combines local `-ntds`/`-system` paths with a remote target.
 - **hydra** (base64 form example): uses the hardcoded IP `192.168.233.61:8081` instead of a placeholder.
 - **ffuf** (vhost fuzzing): `FUZZ.{{RHOST}}` needs a domain name, not an IP.
