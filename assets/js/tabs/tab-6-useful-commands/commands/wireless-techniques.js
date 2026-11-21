@@ -5,7 +5,7 @@ usefullCommandList["wireless_techniques"] = [
             {
                 title: "Capture traffic on a specific 2.4 GHz channel",
                 explanation: "",
-                language: bash,
+                language: synt_bash,
                 command: "Capture all (Wi-Fi) radio signals: channel 6 (2.4 Ghz)",
                 command_variation: `# 1. kill interfering processes
 sudo airmon-ng check kill
@@ -30,7 +30,7 @@ sudo iw dev {{NIC}}mon set channel 6
             {
                 title: "WPA/WPA2 handshake capture & cracking (air toolset)",
                 explanation: "Use 'air toolset' to capture and crack WiFi handshakes",
-                language: bash,
+                language: synt_bash,
                 command: "WPA/WPA2 handshake capture & cracking",
                 command_variation: `# 1. kill processes that could interfere with the wireless card
 airmon-ng check kill

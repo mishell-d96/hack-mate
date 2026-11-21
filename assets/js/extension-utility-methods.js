@@ -1,9 +1,28 @@
 const noCodeAvailable = "# no code available"
-const noCodeAvailableLanguage = "language-bash"
 
-const bash = "language-bash"
-const markdown = "language-markdown"
-const powershell = "language-powershell"
+/**
+ * Syntax highlighting languages, as the CSS class highlight.js expects.
+ *
+ * The synt_ prefix keeps these out of the way of everything else on the page: these are
+ * plain globals in a classic script, and the bare language names are exactly the kind of
+ * identifier a library or a later script is likely to want for itself (c, html, js).
+ *
+ * synt_javascript is "language-js" because that is the class the project already shipped;
+ * highlight.js treats js and javascript as aliases of the same language.
+ */
+const synt_bash = "language-bash"
+const synt_c = "language-c"
+const synt_html = "language-html"
+const synt_javascript = "language-js"
+const synt_markdown = "language-markdown"
+const synt_perl = "language-perl"
+const synt_php = "language-php"
+const synt_powershell = "language-powershell"
+const synt_python = "language-python"
+const synt_sql = "language-sql"
+const synt_xml = "language-xml"
+
+const noCodeAvailableLanguage = synt_bash
 
 
 /**

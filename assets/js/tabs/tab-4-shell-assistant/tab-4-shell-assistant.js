@@ -205,7 +205,7 @@ function buildStabilizeShellModal() {
     const elements = document.querySelectorAll(".shell-assistant-stabilize-shell-modal");
 
     elements.forEach(element => {
-        let stablizeShellCodeElementClass = new CodeElement('shell-assistant-stabilize-shell-code-element', "language-bash", `##### Tips (when a reverse shell is blocked by a firewall) #####
+        let stablizeShellCodeElementClass = new CodeElement('shell-assistant-stabilize-shell-code-element', synt_bash, `##### Tips (when a reverse shell is blocked by a firewall) #####
 
 # TIP 1. Use ports that are already open on the target to set up your reverse shell.
 # For example, if port 80 is open, have the target connect back to you on port 80 -

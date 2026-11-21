@@ -16,7 +16,7 @@ https://start.me/p/gy1BgY/osint-tools-and-resources
 
 # 4. OSINT resources per country (company registers, phone books, maps)
 http://cybdetective.com/osintmap/`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - spiderfoot",
@@ -26,7 +26,7 @@ spiderfoot -l 127.0.0.1:4000
 
 # 2. Browse to http://127.0.0.1:4000
 # 3. New scan with {{RHOST}} as seed, review per module`,
-                code_language: bash,
+                code_language: synt_bash,
             }
         ]
     },
@@ -49,13 +49,13 @@ whois {{RHOST}}
 # 3. Or the DomainTools web lookup (replace example.com)
 https://whois.domaintools.com/example.com
 `,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - Gather subdomains",
                 description: "Find subdomains via passive sources (certificate logs, search engines) and tools.",
                 code: ``,
-                code_language: bash,
+                code_language: synt_bash,
                 command_list: [
                     {
                         "description": "Online sources (crt.sh, osint.sh)",
@@ -95,7 +95,7 @@ theHarvester -d {{RHOST}} -b all -l 200`
                 code: `# 1. Other sites on the same IP (ViewDNS)
 https://viewdns.info/reverseip/?host={{RHOST}}&t=1
 `,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - shodan / censys",
@@ -106,14 +106,14 @@ https://www.shodan.io/search?query={{RHOST}}
 # 2. Censys: hosts, services and TLS certificates linked to the target
 https://search.censys.io/search?resource=hosts&q={{RHOST}}
 `,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - DNSSEC",
                 description: "Check whether DNSSEC is enabled and correctly configured for the target domain.",
                 code: `# 1. Analyse the DNSSEC chain of trust with the Verisign Labs DNSSEC analyzer
 https://dnssec-analyzer.verisignlabs.com/{{RHOST}}`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - Gather SPF/DKIM/DMARC records of the target domain(s)",
@@ -133,7 +133,7 @@ dig +short TXT default._domainkey.\${{{RHOST}}} | grep 'v=DKIM1'
 # 4. Alternatively, run the same lookups online with MXToolbox:
 # https://mxtoolbox.com/
 `,
-                code_language: bash,
+                code_language: synt_bash,
             },
         ]
     },
@@ -159,7 +159,7 @@ site:{{RHOST}} (intext:"password" OR intext:"username" OR intext:"login")
 
 # 5. Find publicly accessible backup and old files
 site:{{RHOST}} (ext:bak OR ext:old OR ext:backup OR ext:sql)`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - Waybackurls & GAU",
@@ -172,20 +172,20 @@ waybackurls {{RHOST}} | httpx
 
 # 1c. Without httpx: waybackurls, skip 404s and timeouts
 for url in $(echo "http://{{RHOST}}" | waybackurls); do status_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 0.5 "$url"); [[ "$status_code" != "404" && "$status_code" != "000" ]] && echo "$url"; done`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - urlquery.net",
                 description: "Scan the target URL with urlquery.net to see its requests, contacted domains and reputation.",
                 code: `# 1. Browse to https://urlquery.net/ and submit the target URL`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - Check technologies used",
                 description: "Identify the technologies (CMS, frameworks, analytics, hosting) used by the website with an online tool.",
                 code: `# 1. Look up the target domain on BuiltWith
 https://builtwith.com/`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - Metadata extraction",
@@ -193,7 +193,7 @@ https://builtwith.com/`,
                 code: `# 1. Download the site's documents/images and read their metadata
 # Note: check Author/Creator (usernames, naming convention) and paths
 exiftool <file>`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - Security headers",
@@ -202,7 +202,7 @@ exiftool <file>`,
 
 # 2. Enter the target URL
 http://{{RHOST}}`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "OSINT - SSL labs",
@@ -211,7 +211,7 @@ http://{{RHOST}}`,
 
 # 2. Enter the target URL
 https://{{RHOST}}`,
-                code_language: bash,
+                code_language: synt_bash,
             }
             ,
         ],
@@ -223,7 +223,7 @@ https://{{RHOST}}`,
                 title: "OSINT - Public Code Repositories",
                 description: "Search GitHub/GitLab for code of the target organisation and dump exposed .git directories from its websites.",
                 code: ``,
-                code_language: bash,
+                code_language: synt_bash,
                 command_list: [
                     {
                         "description": "GitHub organisation & code search",
@@ -252,7 +252,7 @@ gitdumper http://{{RHOST}}/.git/ /path/to/dump/`
 # 2. Search for a specific secret pattern, e.g. OpenAI API keys:
 "OPENAI_API_KEY" "sk-" "T3BlbkFJ"`,
                 code_language:
-                bash,
+                synt_bash,
             },
             {
                 title: "OSINT - Gather email addresses/ passwords",
@@ -273,7 +273,7 @@ https://www.proxynova.com/tools/comb/
 https://intelbase.is/
 
 `,
-                code_language: bash,
+                code_language: synt_bash,
             },
         ]
     },
@@ -298,7 +298,7 @@ https://www.ransomware.live/search?q=odido&scope=all
 
 # 4. What was published about the target (date, data, locations)
 ...`,
-                code_language: bash,
+                code_language: synt_bash,
             }
         ]
     }

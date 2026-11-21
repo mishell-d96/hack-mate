@@ -9,7 +9,7 @@ checklist["stuck_general"] = [
 # Note: ippsec.rocks searches IppSec's videos by keyword
 https://ippsec.rocks
 https://0xdf.gitlab.io/search`,
-                code_language: bash,
+                code_language: synt_bash,
             },
             {
                 title: "Alternative exploits (search by CVE)",
@@ -18,7 +18,7 @@ https://0xdf.gitlab.io/search`,
 # - "CVE-XXXX-XXXX" PoC site:github.com
 # - "CVE-XXXX-XXXX" Proof of concept site:github.com
 # - "CVE-XXXX-XXXX" exploit site:github.com`,
-                code_language: bash,
+                code_language: synt_bash,
             },
         ]
     },
@@ -38,7 +38,7 @@ https://0xdf.gitlab.io/search`,
 
 # Note: also try the other key names (id_ecdsa, id_ed25519)
 `,
-                code_language: bash,
+                code_language: synt_bash,
             },
         ]
     },

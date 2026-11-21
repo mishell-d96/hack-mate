@@ -5,7 +5,7 @@ usefullCommandList["cloud_techniques"] = [
             {
                 title: "Interacting with AWS bucket # aws cli",
                 explanation: "Use 'aws cli' to interact with AWS buckets",
-                language: bash,
+                language: synt_bash,
                 command: "aws cli # bucket interaction",
                 command_variation: `##### REQUIREMENTS:
 # An AWS bucket is approachble
@@ -56,7 +56,7 @@ aws s3 cp s3://randomfacts/somefile.txt . --endpoint-url http://facts.htb:54321
             {
                 title: "Interact with Azure CLI",
                 explanation: "Use 'Azure CLI' to interact with a remote azure instance",
-                language: powershell,
+                language: synt_powershell,
                 command: "azcli # multiple",
                 command_variation: `##### REQUIREMENTS:
 N/A
@@ -86,7 +86,7 @@ Get-AzResource # if output = none, no resources. use "Format-List" if list to lo
             // {
             //     title: "'<...>' attack",
             //     explanation: "Use '' to ...",
-            //     language: bash,
+            //     language: synt_bash,
             //     command: "",
             //     command_variation: `##### REQUIREMENTS:
             // <...>

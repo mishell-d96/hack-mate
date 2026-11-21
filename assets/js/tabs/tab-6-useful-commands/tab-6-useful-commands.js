@@ -29,7 +29,7 @@ function UC_buildSyncTimeWithDcExplanationModal() {
     const elements = document.querySelectorAll(".useful-command-sync-time-explanation");
 
     elements.forEach(element => {
-        let syncTimeExplanationCodeElementClass = new CodeElement('useful-command-sync-time-explanation-code-element', "language-bash", `##### Synchronize time utilizing 'rdate' and 'faketime' #####
+        let syncTimeExplanationCodeElementClass = new CodeElement('useful-command-sync-time-explanation-code-element', synt_bash, `##### Synchronize time utilizing 'rdate' and 'faketime' #####
 faketime "$(rdate -n {{RHOST}} -p | awk '{print $2, $3, $4}' | date -f - "+%Y-%m-%d %H:%M:%S")" zsh
         
 ##### Synchronize time utilizing 'ntpdate' and 'timedatectl' #####

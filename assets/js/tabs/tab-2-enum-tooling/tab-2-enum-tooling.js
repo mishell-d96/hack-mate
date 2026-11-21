@@ -45,7 +45,7 @@ function ET_buildGoogleDorkExplanationModal() {
     const elements = document.querySelectorAll(".enum-tooling-google-dork-explanation");
 
     elements.forEach(element => {
-        let codeClassGoogleDork = new CodeElement('enum-tooling-google-dork-explanation-code-element', "language-bash", `# Google Dork Parameters Explanation
+        let codeClassGoogleDork = new CodeElement('enum-tooling-google-dork-explanation-code-element', synt_bash, `# Google Dork Parameters Explanation
 # for more advanced google dorks - checkout: https://dorksearch.com/
 
 # 1. site: - Restricts search results to a specific website

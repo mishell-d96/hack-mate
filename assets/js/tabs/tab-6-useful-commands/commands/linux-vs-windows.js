@@ -8,8 +8,8 @@ usefullCommandList["linux_vs_windows"] = [
             {
                 title: "Viewing Network Configuration",
                 explanation: "Commands to display and manage network interface configurations and IP addresses.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `ifconfig`,
                 windows_basic_command: `Get-NetIPAddress`,
                 linux_variations_command: `# 1. Display detailed information for all interfaces
@@ -49,8 +49,8 @@ New-NetIPAddress -InterfaceAlias "<interface_name>" -IPAddress <IP_address> -Pre
             {
                 title: "Add a static route",
                 explanation: "Commands to add, view and remove static routes on Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `ip route add`,
                 windows_basic_command: `route add`,
                 linux_variations_command: `# 1. Add a static route
@@ -84,8 +84,8 @@ route print
             {
                 title: "Network Connection Monitoring",
                 explanation: "Commands to display network connections, routing tables, and listening ports.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `netstat || ss`,
                 windows_basic_command: `Get-NetTCPConnection`,
                 linux_variations_command: `# 1. Display all active connections with process information
@@ -128,8 +128,8 @@ Get-NetTCPConnection | Select-Object LocalAddress, LocalPort, RemoteAddress, Sta
             {
                 title: "Testing Network Connectivity",
                 explanation: "Commands to test connectivity to a remote host and measure round-trip time for packets.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `ping`,
                 windows_basic_command: `ping || Test-Connection`,
                 linux_variations_command: `# WINDOWS OS TTL = 128 (minus 1 for each hop)
@@ -169,8 +169,8 @@ ping {{RHOST}} -l 1000
             {
                 title: "Secure Shell (SSH)",
                 explanation: "Commands to securely connect to remote systems, transfer files, and set up port forwarding.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `ssh`,
                 windows_basic_command: `ssh.exe`,
                 linux_variations_command: `# 1. Connect to a remote server
@@ -236,8 +236,8 @@ ssh -J user1@jumphost1,user2@jumphost2 user3@destination
             {
                 title: "Secure Copy Protocol (SCP)",
                 explanation: "Commands to securely transfer files between local and remote systems using SSH.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `scp`,
                 windows_basic_command: `scp.exe`,
                 linux_variations_command: `# 1. Copy a file from local to remote
@@ -274,8 +274,8 @@ scp.exe -P 2222 C:\\path\\to\\local_file user@remote_host:/path/to/remote_direct
             {
                 title: "Curl Command (cURL)",
                 explanation: "Commands to transfer data from or to a server using supported protocols such as HTTP, HTTPS, FTP, and more.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `curl`,
                 windows_basic_command: `curl.exe`, // cURL is included in Windows 10+ by default
                 linux_variations_command: `# 1. Retrieve the content of a URL
@@ -318,8 +318,8 @@ curl.exe -d '{"password":"fake","username":"admin"}' -H 'Content-Type: applicati
             {
                 title: "Remote Desktop Protocol (RDP)",
                 explanation: "Commands to connect to remote systems using the Remote Desktop Protocol (RDP).",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `rdesktop || xfreerdp3`,
                 windows_basic_command: `mstsc.exe`,
                 linux_variations_command: `# 1. xfreerdp3 - Connect to a remote system using RDP (computer does not need to be domain-joined)
@@ -342,8 +342,8 @@ mstsc.exe /v:{{RHOST}}`
             {
                 title: "Mount a remote SMB share",
                 explanation: "Commands to mount a remote SMB share to a local directory on Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `mount -t cifs`,
                 windows_basic_command: `net use`,
                 linux_variations_command: `# install cifs-utils so it can be used in the 'mount' command
@@ -399,8 +399,8 @@ net use`
             {
                 title: "Listing Files and Directories",
                 explanation: "List files and directories in the current directory.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `ls`,
                 windows_basic_command: `dir`,
                 linux_variations_command: `# 1. List all files including hidden files
@@ -497,8 +497,8 @@ Get-ChildItem -Path C:\\path -Recurse | Where-Object { $_.Attributes -match 'Rep
             {
                 title: "Copying Files and Directories",
                 explanation: "Copy files or directories to another location.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `cp`,
                 windows_basic_command: `copy`,
                 linux_variations_command: `# 1. Copy a file to a new location
@@ -536,8 +536,8 @@ xcopy file.txt C:\\path\\to\\destination\\ /k`
             {
                 title: "Moving Files and Directories",
                 explanation: "Move files or directories to another location.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `mv`,
                 windows_basic_command: `move`,
                 linux_variations_command: `# 1. Move a file to a new location
@@ -574,8 +574,8 @@ move /y file.txt C:\\path\\to\\destination\\`
             {
                 title: "Removing Files and Directories",
                 explanation: "Remove files or directories.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `rm`,
                 windows_basic_command: `del`,
                 linux_variations_command: `# 1. Remove a file
@@ -611,8 +611,8 @@ rmdir /s /q C:\\path\\to\\directory\\`
             {
                 title: "Creating Directories",
                 explanation: "Create new directories.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `mkdir`,
                 windows_basic_command: `mkdir`,
                 linux_variations_command: `# 1. Create a new directory
@@ -636,8 +636,8 @@ mkdir dir1 dir2 dir3`
             {
                 title: "Pattern Scanning and Processing",
                 explanation: "Use awk for text processing and reporting.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `awk`,
                 windows_basic_command: `Select-String`,
                 linux_variations_command: `# 1. Print all lines from a file
@@ -662,8 +662,8 @@ Select-String -Pattern "error" -Path "file.txt"`
             {
                 title: "Directory Tree Display",
                 explanation: "Display directory structure in a tree format.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `tree`,
                 windows_basic_command: `tree`,
                 linux_variations_command: `# 1. Display tree with files included
@@ -700,8 +700,8 @@ tree /F > output.txt`
             {
                 title: "Stream Editing",
                 explanation: "Use sed to edit streams of text.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `sed`,
                 windows_basic_command: `-replace`,
 
@@ -739,8 +739,8 @@ Get-Content -Path "filename" | Where-Object { $_ -notmatch 'pattern' } | Set-Con
             {
                 title: "Cutting Text",
                 explanation: "Cut out sections of each line in a file.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `cut`,
                 windows_basic_command: `-split`,
                 linux_variations_command: `# 1. Cut the first field of a space-separated file
@@ -798,8 +798,8 @@ Get-Content -Path "filename" | ForEach-Object { ($_ -split "\`t")[1] }`
             {
                 title: "Sorting Lines of Text Files",
                 explanation: "Sort the lines of a text file.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `sort`,
                 windows_basic_command: `Sort-Object`,
                 linux_variations_command: `# 1. Sort the lines of a text file in ascending order
@@ -836,8 +836,8 @@ Get-Content -Path "filename" | Sort-Object -Unique`
             {
                 title: "Removing Duplicate Lines",
                 explanation: "Remove duplicate lines from a sorted file.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `uniq`,
                 windows_basic_command: `Sort-Object -Unique`,
                 linux_variations_command: `# 1. Remove duplicate lines from a sorted file
@@ -874,8 +874,8 @@ Get-Content -Path "filename" | Sort-Object -Unique -CaseSensitive:$false`
             {
                 title: "Viewing file content",
                 explanation: "Commands to view the contents of a file in Linux and Windows",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `cat`,
                 windows_basic_command: `type`,
                 linux_variations_command: `# 1. Display the content of a file
@@ -907,8 +907,8 @@ type file.txt >> newfile.txt`
             {
                 title: "Editing files",
                 explanation: "Commands to edit files in Linux and Windows",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `grep`,
                 windows_basic_command: `findstr`,
                 linux_variations_command: `# 1. Display file content and search for a string
@@ -955,8 +955,8 @@ findstr /spin "password" *.ps1
             {
                 title: "Searching for files",
                 explanation: "Commands to search for files or directories in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `find`,
                 windows_basic_command: `dir`,
                 linux_variations_command: `# Use find for SUID/SGID binaries
@@ -1015,8 +1015,8 @@ Get-ChildItem -Path C:\\ -Recurse -ErrorAction SilentlyContinue | Where-Object {
             {
                 title: "Displaying system information",
                 explanation: "Commands to retrieve detailed system information in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `uname`,
                 windows_basic_command: `systeminfo`,
                 linux_variations_command: `# Basic Linux system information commands:
@@ -1042,8 +1042,8 @@ Get-CimInstance -ClassName Win32_Processor | Select-Object Name, NumberOfCores, 
             {
                 title: "Shutting down or restarting the system",
                 explanation: "Commands to shut down or restart the system in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `shutdown # or reboot`,
                 windows_basic_command: `shutdown # or reboot`,
                 linux_variations_command: `# Basic Linux shutdown and restart commands:
@@ -1083,8 +1083,8 @@ shutdown /a`
             {
                 title: "Managing services and system states",
                 explanation: "Commands to manage system services and states in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `systemctl`,
                 windows_basic_command: `sc | Get-Service`,
                 linux_variations_command: `# Basic Linux 'systemctl' commands:
@@ -1159,8 +1159,8 @@ Get-Service | Where-Object { $_.Status -eq "Running" }`
             {
                 title: "Displaying disk space usage",
                 explanation: "Commands to display disk space usage in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `df`,
                 windows_basic_command: `Get-PSDrive`,
                 linux_variations_command: `# Basic Linux 'df' commands:
@@ -1200,8 +1200,8 @@ Get-PSDrive -PSProvider FileSystem | Export-Csv -Path "drive_usage.csv" -NoTypeI
             {
                 title: "Displaying directory and file sizes",
                 explanation: "Commands to display the size of directories and files in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `du`,
                 windows_basic_command: `Get-ChildItem`,
                 linux_variations_command: `# Basic Linux 'du' commands:
@@ -1269,8 +1269,8 @@ while ($true) { cls; Get-CimInstance Win32_OperatingSystem | Select-Object @{Nam
             {
                 title: "Using elevated privileges",
                 explanation: "Commands to execute tasks with elevated privileges in Linux and Windows. In Linux, 'sudo' is commonly used, while Windows has several options such as 'Run as Administrator' and the 'runas' command.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `sudo`,
                 windows_basic_command: `runasCS.exe || runas.exe`,
                 linux_variations_command: `# 1. Execute a command with elevated privileges
@@ -1314,8 +1314,8 @@ runas /savecred /user:ACCESS\\Administrator "C:\\Windows\\System32\\cmd.exe /c w
             {
                 title: "Modifying and displaying file permissions",
                 explanation: "Commands to manage and view file permissions in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `chmod`,
                 windows_basic_command: `icacls # permissions`,
                 linux_variations_command: `# Basic Linux permissions use a 4-2-1 structure:
@@ -1370,8 +1370,8 @@ Get-Acl "C:\\path\\to\\directory" | fl *`
             {
                 title: "Changing file ownership",
                 explanation: "Commands to change file ownership in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `chown`,
                 windows_basic_command: `icacls # file ownership`,
                 linux_variations_command: `# Basic Linux ownership concepts:
@@ -1410,8 +1410,8 @@ Get-Acl "C:\\path\\to\\directory" | Select-Object Owner`
             {
                 title: "Changing file group ownership",
                 explanation: "Commands to change group ownership in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `chgrp`,
                 windows_basic_command: `icacls # group ownership`,
                 linux_variations_command: `# Basic Linux group ownership concepts:
@@ -1454,8 +1454,8 @@ Get-Acl file.txt | Format-List Access`
             {
                 title: "Manage User Accounts",
                 explanation: "Commands to gather information, add, delete, and modify user accounts on Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `user[del][add][mod]`,
                 windows_basic_command: `net user # user management`,
                 linux_variations_command: `# 1. Gather information about a user
@@ -1504,8 +1504,8 @@ net localgroup Administrators "tempUserG" /delete ; reg add "HKLM\\SOFTWARE\\Mic
             {
                 title: "Manage Groups",
                 explanation: "Commands to add, delete, and modify groups on Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `group[del][add][mod]`,
                 windows_basic_command: `net localgroup`,
                 linux_variations_command: `# 1. Add a new group
@@ -1544,8 +1544,8 @@ net localgroup`
             {
                 title: "Change User Passwords",
                 explanation: "Commands to change user passwords on Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `passwd`,
                 windows_basic_command: `net user # password change`,
                 linux_variations_command: `# 1. Change your own password
@@ -1580,8 +1580,8 @@ net user {{USERNAME}} /logonpasswordchg:yes
             {
                 title: "Monitoring System Activity",
                 explanation: "Commands to monitor system performance, resource usage, and processes in real-time.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `top`,
                 windows_basic_command: `Get-Process`,
                 linux_variations_command: `# 1. Start top in real-time mode
@@ -1618,8 +1618,8 @@ Get-Process | Export-Csv -Path processes.csv -NoTypeInformation
             {
                 title: "Listing Running Processes",
                 explanation: "Retrieve a list of currently running processes on Linux or Windows systems.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `ps`,
                 windows_basic_command: `Get-Process`,
                 linux_variations_command: `# 1. List all processes running as root 
@@ -1655,8 +1655,8 @@ Get-Process | Where-Object { $_.WorkingSet -gt 100MB }`
             {
                 title: "Terminating Processes",
                 explanation: "Commands to terminate running processes by PID or name on Linux and Windows systems.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `kill || pkill`,
                 windows_basic_command: `Stop-Process`,
                 linux_variations_command: `# 1. Terminate a process by PID
@@ -1693,8 +1693,8 @@ Get-Process | Where-Object { $_.CPU -gt 50 } | Stop-Process
             {
                 title: "managing scheduled tasks/ cronjobs",
                 explanation: "Commands to manage scheduled tasks and cron jobs in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `crontab`,
                 windows_basic_command: `schtasks`,
                 linux_variations_command: `# 1A. create a new cron job to execute a bash command every minute
@@ -1737,8 +1737,8 @@ schtasks /query /tn "MyTask" /fo LIST
             {
                 title: "Managing Disk Partitions",
                 explanation: "Commands to manage disk partitions in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `fdisk`,
                 windows_basic_command: `diskpart`,
                 linux_variations_command: `# 1. List all partitions
@@ -1779,8 +1779,8 @@ format fs=ntfs quick`
             {
                 title: "Formatting Filesystems",
                 explanation: "Commands to format filesystems in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `mkfs`,
                 windows_basic_command: `Format-Volume`,
                 linux_variations_command: `# 1. Format a partition with ext4 filesystem
@@ -1803,8 +1803,8 @@ Format-Volume -DriveLetter X -FileSystem FAT32`
             {
                 title: "Mounting Drives",
                 explanation: "Commands to mount drives in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `mount || umount`,
                 windows_basic_command: `New-PSDrive || Remove-PSDrive`,
                 linux_variations_command: `# 1. Mount a drive
@@ -1829,8 +1829,8 @@ Remove-PSDrive -Name Z`
             {
                 title: "Echoing Text",
                 explanation: "Commands to display text or variables in the terminal.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `echo`,
                 windows_basic_command: `Write-Output`,
                 linux_variations_command: `# 1. Display a simple message
@@ -1855,8 +1855,8 @@ Write-Output "Line 1\`nLine 2\`nLine 3"`
             {
                 title: "Reading User Input",
                 explanation: "Commands to read user input from the terminal.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `read`,
                 windows_basic_command: `Read-Host`,
                 linux_variations_command: `# 1. Read a single line of input
@@ -1885,8 +1885,8 @@ Write-Output "Password entered"`
             {
                 title: "Setting Environment Variables",
                 explanation: "Commands to set environment variables in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `export`,
                 windows_basic_command: `\$env`,
                 linux_variations_command: `# 1. Set an environment variable (temporary)
@@ -1909,8 +1909,8 @@ export VAR_NAME=value; export -p`,
             {
                 title: "Creating Aliases",
                 explanation: "Commands to create and manage aliases in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `alias`,
                 windows_basic_command: `Set-Alias`,
                 linux_variations_command: `# 1. Create a simple alias
@@ -1947,8 +1947,8 @@ Get-Alias
             {
                 title: "Setting variables",
                 explanation: "Commands to set user-defined variables in windows (powershell, cmd) and Linux (bash).",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `message="test message"`,
                 windows_basic_command: `$message ="test message"`,
                 linux_variations_command: `# 1. Set a simple variable in bash
@@ -1980,8 +1980,8 @@ echo %message%
             {
                 title: "Archiving and Compressing Files",
                 explanation: "Commands to archive and compress files in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `tar`,
                 windows_basic_command: `Compress-Archive`,
                 linux_variations_command: `# 1. Create a compressed tar archive
@@ -2010,8 +2010,8 @@ Get-ChildItem -Path C:\\path\\to\\archive.zip`
             {
                 title: "Compressing and Decompressing Files",
                 explanation: "Commands to compress and decompress files in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `zip || unzip || 7zip`,
                 windows_basic_command: `Compress-Archive || Expand-Archive`,
                 linux_variations_command: `# 1. Compress files into a zip archive
@@ -2046,8 +2046,8 @@ Expand-Archive -Path archive.zip -DestinationPath C:\\path\\to\\destination`
             {
                 title: "Compressing and Decompressing Gzip Files",
                 explanation: "Commands to compress and decompress files using gzip and gunzip in Linux and Windows.",
-                linux_command_language: bash,
-                windows_command_language: powershell,
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
                 linux_basic_command: `gzip`,
                 windows_basic_command: `Compress-Archive`,
                 linux_variations_command: `# 1. Compress a file using gzip
