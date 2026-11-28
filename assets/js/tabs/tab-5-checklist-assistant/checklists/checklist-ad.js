@@ -459,10 +459,13 @@ nxc smb {{RHOST}} -u users.txt -p kw_seasons.txt`
 nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --query "(objectClass=domainDNS)" "msDS-Behavior-Version"
 
 # 2. Gather users, pass-pol and domain SID
-nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --users-export users.txt --pass-pol --get-sid 
+nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --users-export users.txt --pass-pol --get-sid --find-delegation 
 
 # 3. Users with badPwdCount and description (check before spraying)
 nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --users
+
+# 4. Find users with constrained/ unconstrained delegation rights
+nxc ldap {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --find-delegation
 `,
                 code_language: synt_bash,
             },
