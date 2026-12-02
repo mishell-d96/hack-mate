@@ -1373,7 +1373,7 @@ Get-Acl "C:\\path\\to\\directory" | fl *`
                 linux_command_language: synt_bash,
                 windows_command_language: synt_powershell,
                 linux_basic_command: `chown`,
-                windows_basic_command: `icacls # file ownership`,
+                windows_basic_command: `icacls / takeownership # file ownership`,
                 linux_variations_command: `# Basic Linux ownership concepts:
 # The 'chown' command changes the owner and/or group of a file.
 
@@ -1393,6 +1393,9 @@ chown :groupname file.txt
 ls -l file.txt`,
                 windows_variations_command: `# Basic Windows ownership concepts:
 # The 'icacls' command can be used to manage ownership in Windows.
+
+# use takeownership to take control over a file (lets say ur an admin, but access = denied)
+takeown /f "C:\\path\\to\\file.txt"
 
 # 1. Change the owner of a file
 icacls file.txt /setowner username
