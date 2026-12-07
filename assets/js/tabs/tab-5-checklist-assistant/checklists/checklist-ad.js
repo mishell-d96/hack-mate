@@ -315,6 +315,7 @@ ldapsearch -H ldap://{{RHOST}} -x -b "DC={{DOMAIN}},DC={{ROOTDNS}}"
 - legacy
 - vault
 - password
+- logonscript
 `,
                 code_language: synt_bash,
             },
@@ -484,8 +485,16 @@ sudo vim /etc/hosts
 # 2. Dump via AD Web Services (TCP 9389) instead of LDAP
 adwsdomaindump -u '{{DOMAIN}}.{{ROOTDNS}}\\{{USERNAME}}' -p '{{PASSWORD}}' -n '{{RHOST}}' '{{HOSTNAME}}.{{DOMAIN}}.{{ROOTDNS}}'
 
-# 3. Dump everything and also write BloodHound-compatible output to ./out
-adwsdomaindump -u '{{DOMAIN}}.{{ROOTDNS}}\\{{USERNAME}}' -p '{{PASSWORD}}' -n '{{RHOST}}' '{{HOSTNAME}}.{{DOMAIN}}.{{ROOTDNS}}' --all --bloodhound -o ./out`
+# 3. Search domain_users.json for:
+- description
+- info
+- pwd
+- the domain name itself
+- default
+- legacy
+- vault
+- password
+- logonscrip`
                     },
                     {
                         "description": "LDAPDomaindump over LDAP/LDAPS",
@@ -505,7 +514,8 @@ ldapdomaindump -u '{{DOMAIN}}'.'{{ROOTDNS}}'\\\\'{{USERNAME}}' -p '{{PASSWORD}}'
 - default
 - legacy
 - vault
-- password`
+- password
+- logonscript`
                     },
                 ]
             },
