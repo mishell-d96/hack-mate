@@ -586,7 +586,7 @@ certipy find -u '{{USERNAME}}@{{DOMAIN}}.{{ROOTDNS}}' -p '{{PASSWORD}}' -dc-ip {
                 code_language: synt_bash,
             },
             {
-                title: "Authenticated share enumeration (nxc, smbcacls, smbclient)",
+                title: "Authenticated share enumeration (nxc, nxc_perm.py, smbclient)",
                 description: "List, spider and download your accessible shares; check permissions.",
                 code: ``,
                 code_language: synt_bash,
@@ -600,10 +600,10 @@ nxc smb {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --shares
 nxc smb {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --shares -M 'spider_plus' -o OUTPUT_FOLDER=./`
                     },
                     {
-                        "description": "smbcacls - permissions on the SYSVOL scripts folder",
-                        "command": `# 1. Show the ACL of the scripts folder in SYSVOL
-# Note: write access? Plant a logon script (bloodyAD scriptPath)
-smbcacls //{{RHOST}}/SYSVOL '{{DOMAIN}}.{{ROOTDNS}}\\scripts' -U '{{USERNAME}}%{{PASSWORD}}'`
+                        "description": "nxc_perm.py - spit through smb permissions",
+                        "command": `# 1. Test for write access on files/folders in all read-permission shares
+nxc_perm.py smb {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --depth 3 --writable
+nxc_perm.py smb {{RHOST}} -u '{{USERNAME}}' -p '{{PASSWORD}}' --depth 3 --dirs --writable `
                     },
                     {
                         "description": "smbclient - browse, download & upload",
