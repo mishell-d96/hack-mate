@@ -24,7 +24,7 @@
     --popup-code-element-radius: calc(var(--popup-corner-radius) / var(--popup-scale) - 5px);
 }
 
-/* Show vertical scrollbar only for pentest parameters */
+/* Show a thin vertical scrollbar where overflow must be noticed: pentest parameters, checklist mindmap */
 .scrollbar-visible {
     scrollbar-width: thin; /* Firefox */
     -ms-overflow-style: auto; /* IE and Edge */
@@ -313,4 +313,281 @@ li {
 
 .dropdown-item:hover {
     background-color: var(--vscode-dark-4) !important;
+}
+
+/* --- Checklist mindmap (ChecklistMindmap.js) ---
+   Every rule is scoped under .mindmap: main.css loads BEFORE bootstrap, so a single-class rule would
+   lose to bootstrap's .form-check-input and .btn rules at equal specificity. */
+.mindmap {
+    --mindmap-done: #89d185; /* VSCode's 'passed' green */
+    --mindmap-current: #04395e; /* VSCode's selected list item */
+    --mindmap-hover: #2a2d2e; /* VSCode's hovered list item */
+
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.mindmap .mindmap-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 2px 6px;
+    border-bottom: 1px solid var(--vscode-dark-1);
+}
+
+.mindmap .mindmap-history-button {
+    padding: 0 10px;
+    font-size: 15px;
+    line-height: 24px;
+}
+
+.mindmap .mindmap-history-button:disabled {
+    opacity: .35;
+}
+
+.mindmap .mindmap-breadcrumb {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin-left: 6px;
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.mindmap .mindmap-crumb {
+    min-width: 0;
+    max-width: 260px;
+    overflow: hidden;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--vscode-blue);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mindmap button.mindmap-crumb:hover {
+    text-decoration: underline;
+}
+
+.mindmap .mindmap-crumb[aria-current] {
+    color: var(--custom-white);
+}
+
+.mindmap .mindmap-crumb-separator {
+    flex: 0 0 auto;
+    padding: 0 6px;
+    color: rgba(255, 255, 255, .4);
+}
+
+/* scrolls through .scrollbar-visible */
+.mindmap .mindmap-canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* the nodes are measured relative to the stage (their offsetParent) to draw the connectors */
+.mindmap .mindmap-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 44px; /* the room the connectors curve through */
+    min-height: 100%;
+    padding: 10px 8px 10px 4px;
+    outline: none; /* only focused from script, see #restoreKeyboardFocus() */
+}
+
+.mindmap .mindmap-connectors {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.mindmap .mindmap-connector {
+    fill: none;
+    stroke: var(--vscode-blue);
+    stroke-width: 1.5;
+}
+
+.mindmap .mindmap-connector.is-done {
+    stroke: var(--mindmap-done);
+}
+
+.mindmap .mindmap-branches {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* position: relative puts the nodes above the connectors */
+.mindmap .mindmap-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    overflow: hidden; /* clips the progress line of a chapter to the rounded corners */
+    border: 1px solid var(--vscode-blue);
+    border-radius: 6px;
+    background-color: var(--vscode-dark-4);
+}
+
+.mindmap .mindmap-node.is-done {
+    border-color: var(--mindmap-done);
+}
+
+.mindmap .mindmap-node.is-current {
+    background-color: var(--mindmap-current);
+}
+
+.mindmap .mindmap-branch:not(.is-current):hover {
+    background-color: var(--mindmap-hover);
+}
+
+.mindmap .mindmap-focus {
+    flex: 0 0 200px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px 12px;
+    border-width: 2px;
+}
+
+.mindmap .mindmap-node-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mindmap .mindmap-node-title {
+    font-size: 13px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.mindmap .mindmap-focus .mindmap-node-title {
+    font-size: 15px;
+}
+
+.mindmap .mindmap-branch.is-done .mindmap-node-title {
+    color: rgba(255, 255, 255, .6);
+}
+
+.mindmap .mindmap-node-meta {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: rgba(255, 255, 255, .55);
+}
+
+/* the deepen/open button fills the node, so the whole node is the click target */
+.mindmap .mindmap-node-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mindmap .mindmap-node-label .mindmap-node-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mindmap .mindmap-chevron {
+    font-size: 18px;
+    line-height: 1;
+    color: rgba(255, 255, 255, .55);
+}
+
+.mindmap .mindmap-check {
+    float: none; /* bootstrap floats it for .form-check layouts */
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--vscode-blue);
+    background-color: var(--vscode-dark-4);
+    cursor: pointer;
+}
+
+.mindmap .mindmap-check:checked {
+    border-color: var(--mindmap-done);
+    background-color: var(--mindmap-done);
+}
+
+.mindmap .mindmap-check:focus {
+    box-shadow: none;
+}
+
+.mindmap .mindmap-check:focus-visible {
+    outline: 2px solid var(--vscode-blue);
+    outline-offset: 2px;
+}
+
+.mindmap .mindmap-open {
+    flex: 0 0 auto;
+    display: flex;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.mindmap .mindmap-open-icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* the grey of the code-hover.png variant */
+.mindmap .mindmap-open:hover .mindmap-open-icon,
+.mindmap .mindmap-open-button:hover .mindmap-open-icon,
+.mindmap .mindmap-node-command:hover .mindmap-open-icon {
+    opacity: .5;
+}
+
+.mindmap .mindmap-open-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.mindmap .mindmap-progress {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: var(--vscode-dark-1);
+}
+
+.mindmap .mindmap-progress-fill {
+    height: 100%;
+    background-color: var(--vscode-blue);
+}
+
+.mindmap .mindmap-node.is-done .mindmap-progress-fill {
+    background-color: var(--mindmap-done);
+}
+
+/* the progress of a chapter branch is a thin line along its bottom edge */
+.mindmap .mindmap-branch .mindmap-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 0;
+    background: none;
 }

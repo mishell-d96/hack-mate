@@ -45,8 +45,9 @@ class CheckList {
     /**
      * buildChecklist()
      *
-     * Builds the checklist: a header with the export button, the check picker with its 'done'
-     * checkbox, the command_list picker (only shown for checks that have one) and the code element.
+     * Builds the checklist: a header with the options menu (mindmap and export), the check picker
+     * with its 'done' checkbox, the command_list picker (only shown for checks that have one) and the
+     * code element.
      * @param language the highlight.js language of the code, e.g. language-bash
      */
     buildChecklist(language) {
@@ -59,7 +60,7 @@ class CheckList {
         const title = createElement("p", ["mb-0"]);
         title.innerText = "Checklist" + (this.exportId ? ` - ${this.exportId}` : "");
         header.appendChild(title);
-        header.appendChild(this.#buildExportButton());
+        header.appendChild(this.#buildOptionsMenu());
 
         const checkPickerRow = createElement("div", ["d-flex", "align-items-center"]);
         checkPickerRow.appendChild(this.#buildCheckbox());
@@ -101,19 +102,99 @@ class CheckList {
         this.#renderCheck(activeCheck);
     }
 
-    // --- CHECK PICKER --- //
+    // --- PUBLIC API --- //
+    // What the ChecklistMindmap works through: the checklist stays the one owner of the 'done' flags
+    // and of the selected check, so the mindmap can never disagree with the checkbox.
 
     /**
-     * #checkValue()
+     * checkValue()
      *
      * The picker value of a check. Also the base of its 'done' storage key, so it must never change
      * for an existing check.
      * @param check
      * @returns {string}
      */
-    #checkValue(check) {
+    checkValue(check) {
         return "opt-" + Hashing.hashMD5(JSON.stringify(check.title));
     }
+
+    /**
+     * selectedCheckValue()
+     *
+     * @returns {string} the check that is selected in the picker (opt-<hash>), empty when there is none
+     */
+    selectedCheckValue() {
+        return document.getElementById(this.vsSelectId)?.value || "";
+    }
+
+    /**
+     * isDone()
+     *
+     * @param checkValue the picker value of the check (opt-<hash>)
+     * @returns {boolean} whether the check is marked as done
+     */
+    isDone(checkValue) {
+        return localStorage.getItem(this.#doneStorageKey(checkValue)) === "true";
+    }
+
+    /**
+     * setDone()
+     *
+     * The one writer of the per-check 'done' flag: the checkbox and the mindmap both go through here,
+     * and the checkbox follows when it is showing that check.
+     * @param checkValue the picker value of the check (opt-<hash>)
+     * @param done whether the check is done
+     */
+    setDone(checkValue, done) {
+        const key = this.#doneStorageKey(checkValue);
+
+        if (done) {
+            localStorage.setItem(key, "true");
+        } else {
+            localStorage.removeItem(key);
+        }
+
+        if (checkValue === this.selectedCheckValue()) {
+            this.#syncCheckboxToSelection(checkValue);
+        }
+    }
+
+    /**
+     * openCheck()
+     *
+     * Selects a check in the picker and renders it, the same as picking it by hand. Given one of its
+     * command_list entries, the check opens on that command: it is stored as the selected command of
+     * the check, which is exactly what the render reads.
+     * @param checkValue the picker value of the check (opt-<hash>)
+     * @param commandValue optional, the value of a command_list option of that check
+     */
+    openCheck(checkValue, commandValue = null) {
+        if (!this.#findCheck(checkValue)) {
+            return;
+        }
+
+        if (commandValue) {
+            localStorage.setItem(this.#commandListStorageKey(checkValue), commandValue);
+        }
+
+        // silent, so the render below is the only one, whether or not the check was selected already
+        document.getElementById(this.vsSelectId).setValue(checkValue, true);
+        this.#activateCheck(checkValue);
+    }
+
+    /**
+     * commandListOptions()
+     *
+     * Reuses the useful commands option builder, so a command_list behaves - and is numbered with
+     * roman numerals - identically in the checklist, the mindmap and the useful commands.
+     * @param check the check, may be null
+     * @returns {Array} the options, empty when the check has no usable command_list
+     */
+    commandListOptions(check) {
+        return check ? UsefulCommandList.buildCommandListOptions(check.command_list) : [];
+    }
+
+    // --- CHECK PICKER --- //
 
     /**
      * #findCheck()
@@ -123,7 +204,7 @@ class CheckList {
      */
     #findCheck(value) {
         for (const chapter of this.jsonChecklist) {
-            const check = chapter.checks.find(check => this.#checkValue(check) === value);
+            const check = chapter.checks.find(check => this.checkValue(check) === value);
             if (check) {
                 return check;
             }
@@ -141,7 +222,7 @@ class CheckList {
         for (const chapter of this.jsonChecklist) {
             const check = chapter.checks.find(check => check.code);
             if (check) {
-                return this.#checkValue(check);
+                return this.checkValue(check);
             }
         }
         return "";
@@ -158,7 +239,7 @@ class CheckList {
             label: chapter.chapter,
             options: chapter.checks.map(check => ({
                 label: check.title,
-                value: this.#checkValue(check),
+                value: this.checkValue(check),
                 alias: this.#buildCheckAlias(check)
             }))
         }));
@@ -195,10 +276,18 @@ class CheckList {
     #addCheckPickerEventListener() {
         const checkPicker = document.getElementById(this.vsSelectId);
 
-        checkPicker.addEventListener("change", () => {
-            this.#renderCheck(checkPicker.value);
-            localStorage.setItem(this.vsSelectId, checkPicker.value);
-        });
+        checkPicker.addEventListener("change", () => this.#activateCheck(checkPicker.value));
+    }
+
+    /**
+     * #activateCheck()
+     *
+     * Renders the given check and remembers it as the selected one.
+     * @param checkValue the selected check (opt-<hash>)
+     */
+    #activateCheck(checkValue) {
+        this.#renderCheck(checkValue);
+        localStorage.setItem(this.vsSelectId, checkValue);
     }
 
     /**
@@ -212,7 +301,7 @@ class CheckList {
      */
     #renderCheck(checkValue) {
         const check = this.#findCheck(checkValue);
-        const commandListOptions = this.#buildCommandListOptions(check);
+        const commandListOptions = this.commandListOptions(check);
 
         this.#syncCheckboxToSelection(checkValue);
         this.#renderCommandList(checkValue, commandListOptions);
@@ -235,10 +324,6 @@ class CheckList {
      */
     #doneStorageKey(checkValue) {
         return "checkbox-" + Hashing.hashMD5(checkValue);
-    }
-
-    #isDone(checkValue) {
-        return localStorage.getItem(this.#doneStorageKey(checkValue)) === "true";
     }
 
     /**
@@ -279,35 +364,17 @@ class CheckList {
     #syncCheckboxToSelection(checkValue) {
         const checkbox = document.getElementById(this.chapterCheckboxId);
         if (checkbox) {
-            checkbox.checked = this.#isDone(checkValue);
+            checkbox.checked = this.isDone(checkValue);
         }
     }
 
     #addCheckboxEventListener() {
         document.getElementById(this.chapterCheckboxId).addEventListener("change", (event) => {
-            const key = this.#doneStorageKey(document.getElementById(this.vsSelectId).value);
-
-            if (event.target.checked) {
-                localStorage.setItem(key, "true");
-            } else {
-                localStorage.removeItem(key);
-            }
+            this.setDone(this.selectedCheckValue(), event.target.checked);
         });
     }
 
     // --- COMMAND LIST PICKER --- //
-
-    /**
-     * #buildCommandListOptions()
-     *
-     * Reuses the useful commands option builder, so a command_list behaves - and is numbered with
-     * roman numerals - identically in both places.
-     * @param check the selected check, may be null
-     * @returns {Array} the options, empty when the check has no usable command_list
-     */
-    #buildCommandListOptions(check) {
-        return check ? UsefulCommandList.buildCommandListOptions(check.command_list) : [];
-    }
 
     /**
      * #commandListStorageKey()
@@ -413,41 +480,51 @@ class CheckList {
         codeElementWrapper.replaceChildren(codeElement);
     }
 
-    // --- EXPORT --- //
+    // --- OPTIONS MENU & EXPORT --- //
 
     /**
-     * #buildExportButton()
+     * #buildOptionsMenu()
      *
-     * Builds the export button with a dropdown menu to copy the current chapter or download the
-     * full checklist as Markdown.
+     * Builds the options menu: open the mindmap of the checklist, copy the current chapter or
+     * download the full checklist as Markdown.
      * @returns {HTMLElement}
      */
-    #buildExportButton() {
-        const wrapper = createElement("div", ["dropdown"]);
-        wrapper.style.cssText = "cursor: pointer;";
+    #buildOptionsMenu() {
+        // on the right of the header, the menu opening towards the left
+        const wrapper = createElement("div", ["dropdown", "ms-auto"]);
 
-        const exportButton = createElement("div", ["dropdown-toggle"]);
-        exportButton.style.cssText = "cursor: pointer;";
-        exportButton.setAttribute("data-bs-toggle", "dropdown");
-        exportButton.setAttribute("data-bs-auto-close", "true");
-        exportButton.setAttribute("title", `Export '${this.exportId}' checklist to Markdown`);
+        // a button, so the menu - and the mindmap in it - can be reached with the keyboard as well
+        const optionsButton = createElement("button", []);
+        optionsButton.type = "button";
+        optionsButton.style.cssText = "background: none; border: 0; padding: 0; line-height: 0; cursor: pointer;";
+        optionsButton.setAttribute("data-bs-toggle", "dropdown");
+        optionsButton.setAttribute("data-bs-auto-close", "true");
+        // placed by css (right: 0 below), not by popper: popper ignores the zoom of the popup
+        // (--popup-scale) and shifts a right-aligned menu left by the width of this button
+        optionsButton.setAttribute("data-bs-display", "static");
+        optionsButton.setAttribute("aria-expanded", "false");
+        optionsButton.setAttribute("title", "Options");
 
-        const exportImage = createElement("img", []);
-        exportImage.style.cssText = "transition: all 0.3s ease; width: 25px; height: 25px;";
-        exportImage.src = "assets/icons/general/export.png";
+        const optionsImage = createElement("img", []);
+        optionsImage.style.cssText = "transition: all 0.3s ease; width: 25px; height: 25px;";
+        optionsImage.src = "assets/icons/general/options.png";
+        optionsImage.alt = "Options";
 
-        exportButton.addEventListener("mouseenter", () => {
-            exportImage.src = "assets/icons/general/export-hover.png";
+        optionsButton.addEventListener("mouseenter", () => {
+            optionsImage.src = "assets/icons/general/options-hover.png";
         });
-        exportButton.addEventListener("mouseleave", () => {
-            exportImage.src = "assets/icons/general/export.png";
+        optionsButton.addEventListener("mouseleave", () => {
+            optionsImage.src = "assets/icons/general/options.png";
         });
 
         // static markup only - nothing from the checklist content ends up in this innerHTML
         const icon = (name) => `<img src="assets/icons/general/${name}.png" alt="${name}" style="width: 16px; height: 16px; margin-right: 8px;" />`;
 
         const dropdownMenu = createElement("ul", ["dropdown-menu", "bg-code-3", "border-vscode-blue"]);
+        dropdownMenu.style.cssText = "right: 0; left: auto; margin-top: .125rem;";
         dropdownMenu.innerHTML = `
+        <li><a class="dropdown-item text-white" href="#" data-option="mindmap">${icon("mindmap")}Mindmap</a></li>
+        <li><hr class="dropdown-divider border-secondary"></li>
         <li><h6 class="dropdown-header text-white-50">Copy current chapter</h6></li>
         <li><a class="dropdown-item text-white" href="#" data-scope="chapter" data-titles-only="false">${icon("export-full")}Complete chapter </a></li>
         <li><a class="dropdown-item text-white" href="#" data-scope="chapter" data-titles-only="true">${icon("export")}Titles only</a></li>
@@ -456,6 +533,8 @@ class CheckList {
         <li><a class="dropdown-item text-white" href="#" data-scope="all" data-titles-only="false">${icon("export-full")}Complete checklist</a></li>
         <li><a class="dropdown-item text-white" href="#" data-scope="all" data-titles-only="true">${icon("export")}Titles only</a></li>
     `;
+
+        new ChecklistMindmap(this).buildModal(dropdownMenu.querySelector('[data-option="mindmap"]'));
 
         dropdownMenu.querySelectorAll("[data-scope]").forEach(item => {
             item.addEventListener("click", (event) => {
@@ -474,8 +553,8 @@ class CheckList {
             });
         });
 
-        exportButton.appendChild(exportImage);
-        wrapper.appendChild(exportButton);
+        optionsButton.appendChild(optionsImage);
+        wrapper.appendChild(optionsButton);
         wrapper.appendChild(dropdownMenu);
         return wrapper;
     }
@@ -498,9 +577,9 @@ class CheckList {
         let chapters = this.jsonChecklist.map((chapter, index) => ({chapter, index}));
 
         if (chapterOnly) {
-            const selectedValue = document.getElementById(this.vsSelectId)?.value;
+            const selectedValue = this.selectedCheckValue();
             const selected = chapters.find(({chapter}) =>
-                chapter.checks.some(check => this.#checkValue(check) === selectedValue)
+                chapter.checks.some(check => this.checkValue(check) === selectedValue)
             );
 
             if (selected) {
@@ -515,7 +594,7 @@ class CheckList {
             markdown += `## ${chapter.chapter}\n\n`;
 
             chapter.checks.forEach((check, checkIndex) => {
-                const checkboxSymbol = this.#isDone(this.#checkValue(check)) ? "- [x]" : "- [ ]";
+                const checkboxSymbol = this.isDone(this.checkValue(check)) ? "- [x]" : "- [ ]";
                 markdown += `${checkboxSymbol} **${chapterIndex + 1}.${checkIndex + 1}. ${check.title}**\n`;
 
                 if (check.description) {
@@ -527,7 +606,7 @@ class CheckList {
                         markdown += codeBlock(check.code);
                     }
 
-                    this.#buildCommandListOptions(check).forEach(option => {
+                    this.commandListOptions(check).forEach(option => {
                         markdown += `\n*${option.label}*\n`;
                         markdown += codeBlock(option.customData.command);
                     });

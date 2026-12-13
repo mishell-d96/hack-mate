@@ -544,7 +544,7 @@ const tabsSorted = {
 
             "#checklist-assistant-windows-ad-content": {
                 "name": "Windows Active Directory checklist",
-                "img_path": "assets/icons/navbar/tab-5-checklist-assistant/windows/AD.png"
+                "img_path": "assets/icons/navbar/tab-5-checklist-assistant/windows/ad.png"
             },
 
             "#checklist-assistant-windows-post-exploitation-content": {

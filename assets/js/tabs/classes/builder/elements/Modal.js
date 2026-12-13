@@ -17,8 +17,6 @@ class Modal {
     #buildModalButton() {
         let a = createElement("a", [])
         a.setAttribute("href", `#${this.modalId}`)
-        a.setAttribute("data-bs-target", `#${this.modalId}`)
-        a.setAttribute("data-bs-toggle", "modal")
         a.style.cssText = `height: ${this.height}px !important; width: ${this.width}px !important;`
 
         let img = createElement("img", [])
@@ -44,11 +42,24 @@ class Modal {
     }
 
     /**
+     * #opensModal()
+     *
+     * makes the element open the modal through the bootstrap data api, which passes the element on
+     * as the relatedTarget of the show event
+     */
+    #opensModal(element) {
+        element.setAttribute("data-bs-target", `#${this.modalId}`)
+        element.setAttribute("data-bs-toggle", "modal")
+        return element
+    }
+
+    /**
      * buildModal()
      *
-     * build a modal using bootstrap modal structure
+     * build a modal using bootstrap modal structure, and return what opens it: the image button, or
+     * the given trigger instead (e.g. a menu item), for which the image settings are not needed
      */
-    buildModal(modalBodyContent) {
+    buildModal(modalBodyContent, trigger = null) {
         let divContainer = createElement("div", ["modal", "fade"])
         let modalDialog = createElement("div", ["modal-dialog", "modal-dialog-centered"])
         let modalContent = createElement("div", ["modal-content"])
@@ -96,7 +107,7 @@ class Modal {
 
         document.getElementById("modal-container").appendChild(divContainer)
 
-        return this.#buildModalButton()
+        return this.#opensModal(trigger ?? this.#buildModalButton())
     }
 
 }
