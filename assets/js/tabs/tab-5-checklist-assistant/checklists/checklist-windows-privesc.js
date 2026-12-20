@@ -39,6 +39,17 @@ Write-Host "\`n\`n[COMBINATIONS -> use dpapi.py to extract]\`n";Write-Host "\`n1
 ...`,
                 code_language: synt_powershell,
             },
+            {
+                title: "PS History",
+                description: "View Powershell history of the current user",
+                code: `# 1. Read the PSReadline command history of the current user
+Get-Content $env:APPDATA\\Microsoft\\Windows\\Powershell\\PSReadline\\ConsoleHost_history.txt
+ 
+# 2. Alternative: get the history path from PSReadline (if non-default) and read it
+(Get-PSReadlineOption).HistorySavePath
+type (Get-PSReadlineOption).HistorySavePath`,
+                code_language: synt_powershell,
+            },
         ]
     },
     {
@@ -655,25 +666,6 @@ gci C:\\ -Recurse -File -Include *.kdbx,*.pcap,*.cap,*.bak,*.rdp,*.pfx,*.p12,*.k
                 code_language: synt_powershell,
             },
             {
-                title: "PowerShell history & transcripts",
-                description: "PSReadLine history, script block logs and transcripts - often contain passwords.",
-                code: `# 1. Read the PSReadline command history of the current user
-Get-Content $env:APPDATA\\Microsoft\\Windows\\Powershell\\PSReadline\\ConsoleHost_history.txt
-
-# 2. Alternative: get the history path from PSReadline (if non-default) and read it
-(Get-PSReadlineOption).HistorySavePath
-type (Get-PSReadlineOption).HistorySavePath
-
-# 3. Export the script block log (event 4104) to a file and search it for passwords
-# Note: usually requires admin rights or the Event Log Readers group
-Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-PowerShell/Operational'; Id=4104} |  Format-List TimeCreated, Id, Message | Out-File -FilePath ".\\PS_ScriptBlock_EventLog.txt"
-
-# 4. Search the whole C:\\ drive for PowerShell transcript files
-Get-ChildItem -Path C:\\ -Include *transcript* -File -Recurse -ErrorAction SilentlyContinue
-`,
-                code_language: synt_powershell,
-            },
-            {
                 title: "Alternate data streams",
                 description: "Find data hidden in NTFS alternate data streams.",
                 code: `# 1. Files on C:\\ with an alternate data stream
@@ -695,9 +687,13 @@ more < normalfile.txt:hiddenstream.txt`,
             {
                 title: "Registry passwords",
                 description: "Credentials in the registry: VNC, autologon, SNMP, PuTTY, 'password'.",
-                code: `# 1. Read the weakly encrypted VNC password - decrypt it offline
+                code: `# 1. Read the weakly encrypted VNC password - decrypt it offline (https://github.com/frizb/PasswordDecrypts)
 reg query "HKCU\\Software\\ORL\\WinVNC3\\Password"
-
+reg query "HKEY_LOCAL_USER\\Software\\TigerVNC\\WinVNC4"
+reg query "HKEY_LOCAL_MACHINE\\SOFTWARE\\RealVNC\\vncserver"
+reg query "HKEY_CURRENT_USER\\Software\\TightVNC\\Server"
+reg query "HKLM\\SOFTWARE\\TightVNC\\Server\\ControlPassword"
+ 
 # 2. Read the Winlogon key - look for DefaultUserName/DefaultPassword (autologon)
 reg query "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\Currentversion\\Winlogon"
 
@@ -1299,7 +1295,7 @@ copy "C:\\Path\\To\\YourFile.exe" "C:\\ProgramData\\Microsoft\\Windows\\Start Me
 # 2. For a specific user
 copy "C:\\Path\\To\\YourFile.exe" "C:\\Users\\<USERNAME>\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\"
 `
-                    }
+                    },
                 ]
             },
         ]
