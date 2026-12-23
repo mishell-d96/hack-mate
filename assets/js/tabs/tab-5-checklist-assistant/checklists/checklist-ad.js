@@ -306,7 +306,10 @@ ldapsearch -H ldap://{{RHOST}} -x -s base namingContexts
 # 2. Dump all objects under the base DN anonymously
 ldapsearch -H ldap://{{RHOST}} -x -b "DC={{DOMAIN}},DC={{ROOTDNS}}"
 
-# 3. Got objects? Search the output for:
+# 3. Dump all DNS records anonymously
+ldapsearch -H ldap://{{DOMAIN}}.{{ROOTDNS}} -x -b "DC=DomainDnsZones,DC={{DOMAIN}},DC={{ROOTDNS}}" "(objectClass=dnsNode)"
+
+# 4. Got objects? Search the output for:
 - description
 - info
 - pwd
