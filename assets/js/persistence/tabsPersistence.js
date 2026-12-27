@@ -546,11 +546,6 @@ const tabsSorted = {
                 "name": "Windows Active Directory checklist",
                 "img_path": "assets/icons/navbar/tab-5-checklist-assistant/windows/ad.png"
             },
-
-            "#checklist-assistant-windows-post-exploitation-content": {
-                "name": "Windows post-exploitation checklist",
-                "img_path": "assets/icons/navbar/tab-5-checklist-assistant/windows/windows-post-exploitation.png"
-            },
         },
         "#checklist-assistant-osint-checklist": {
             "name": "OSINT Checklist",

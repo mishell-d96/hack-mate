@@ -97,7 +97,7 @@ The checklist assistant tab offers a variety of well-structured checklists for d
 | OSINT | Web and dark web reconnaissance checklists |
 | Protocol | Non-web protocols, general web pentest, and Web API checklists |
 | Linux OS | Linux privilege escalation checklist |
-| Windows OS | Windows privesc, Active Directory, and post-exploitation checklists |
+| Windows OS | Windows privesc and Active Directory checklists |
 | I'm st\*ck | General "unstuck" checklist for when you don't know where to go next |
 
 ### <img src="assets/icons/navbar/tab-5-checklist-assistant.png" alt="Checklist assistant tab" width="15" height="15"/> Impression
