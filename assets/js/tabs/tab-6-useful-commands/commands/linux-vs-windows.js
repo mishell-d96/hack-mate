@@ -6,6 +6,34 @@ usefullCommandList["linux_vs_windows"] = [
         chapter: "1. Networking",
         chapter_commands: [
             {
+                title: "Port Forwarding",
+                explanation: "Commands to forward traffic from a local port to a remote host and port on Linux and Windows.",
+                linux_command_language: synt_bash,
+                windows_command_language: synt_powershell,
+                linux_basic_command: `socat # proxy`,
+                windows_basic_command: `netsh interface # proxy`,
+                linux_variations_command: `# 1. Basic port forward
+socat TCP-LISTEN:{{LPORT}},fork,reuseaddr TCP:{{RHOST}}:{{RPORT}}
+
+# 2. Run port forward in the background
+socat TCP-LISTEN:{{LPORT}},fork,reuseaddr TCP:{{RHOST}}:{{RPORT}} &
+
+# 3. Listen only on a specific interface
+socat TCP-LISTEN:{{LPORT}},fork,reuseaddr,bind={{LHOST}} TCP:{{RHOST}}:{{RPORT}}
+
+# NOT WORKING - CHECK FIREWALL`,
+                windows_variations_command: `# 1. Add a port forward rule
+netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport={{LPORT}} connectaddress={{RHOST}} connectport={{RPORT}}
+
+# 2. Show all active port forwarding rules
+netsh interface portproxy show all
+
+# 3. Delete a specific port forward rule
+netsh interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport={{LPORT}}
+
+# NOT WORKING - CHECK FIREWALL`
+            },
+            {
                 title: "Viewing Network Configuration",
                 explanation: "Commands to display and manage network interface configurations and IP addresses.",
                 linux_command_language: synt_bash,
@@ -326,9 +354,12 @@ curl.exe -d '{"password":"fake","username":"admin"}' -H 'Content-Type: applicati
 xfreerdp3 /v:'{{RHOST}}' /dynamic-resolution /cert:ignore +clipboard
 xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /dynamic-resolution /cert:ignore +clipboard
 
-# mount a specific drive
+# Mount a specific drive
 xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /cert:ignore +clipboard /drive:rdp,$(pwd) /dynamic-resolution
 xfreerdp3 /v:'{{RHOST}}' /u:'{{USERNAME}}' /pth:'{{HASH}}' /cert:ignore +clipboard /drive:rdp,$(pwd) /dynamic-resolution
+
+# IPv6 EXAMPLE
+xfreerdp3 /v:'[dead:beef::9482:f7cc:ce42:dde0]' /u:'{{USERNAME}}' /p:'{{PASSWORD}}' /cert:ignore +clipboard /drive:rdp,$(pwd) /dynamic-resolution
 
 # 2. rdesktop - Connect to a remote system (only domain-joined hosts)
 rdesktop '{{RHOST}}'
@@ -337,7 +368,10 @@ rdesktop -u '{{USERNAME}}' -p '{{PASSWORD}}' -d '{{DOMAIN}}'.'{{ROOTDNS}}' '{{RH
 mstsc.exe
 
 # 2. Connect to a specific remote system
-mstsc.exe /v:{{RHOST}}`
+mstsc.exe /v:{{RHOST}}
+
+# 3. Connect to a specific remote system + specific port
+mstsc.exe /v:{{RHOST}}:{{RPORT}}`
             },
             {
                 title: "Mount a remote SMB share",
